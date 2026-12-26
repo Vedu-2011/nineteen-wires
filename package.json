@@ -1,0 +1,20 @@
+{
+  "name": "nineteen-wires",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node tests/serve.mjs",
+    "test:unit": "node --test tests/unit/",
+    "test:browser": "node build.mjs && playwright test",
+    "test": "npm run test:unit && npm run test:browser"
+  },
+  "devDependencies": {
+    "@fontsource-variable/albert-sans": "^5.0.0",
+    "@fontsource-variable/radio-canada-big": "^5.0.0",
+    "@playwright/test": "1.66.1",
+    "axe-core": "^4.10.0"
+  }
+}

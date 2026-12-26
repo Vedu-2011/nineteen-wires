@@ -1,0 +1,113 @@
+{
+ "A_vs_C": {
+  "n": 65,
+  "n_pos": 36,
+  "acc": 0.738,
+  "acc_ci": [
+   0.631,
+   0.846
+  ],
+  "sens": 0.75,
+  "spec": 0.724,
+  "auc": 0.808,
+  "auc_ci": [
+   0.698,
+   0.913
+  ],
+  "confusion": {
+   "pos_called_pos": 27,
+   "pos_called_neg": 9,
+   "neg_called_pos": 8,
+   "neg_called_neg": 21
+  },
+  "always_pos": 0.554,
+  "always_pos_ci": [
+   0.431,
+   0.677
+  ],
+  "ratio_acc": 0.723,
+  "ratio_acc_ci": [
+   0.615,
+   0.831
+  ],
+  "ratio_auc": 0.811,
+  "model_minus_ratio_ci": [
+   -0.077,
+   0.108
+  ],
+  "model_minus_always_ci": [
+   0.031,
+   0.354
+  ],
+  "cant_tell": {
+   "answered": 45,
+   "right_of_answered": 38,
+   "acc_answered": 0.844,
+   "acc_answered_ci": [
+    0.737,
+    0.95
+   ]
+  }
+ },
+ "A_vs_F": {
+  "n": 59,
+  "n_pos": 36,
+  "acc": 0.61,
+  "acc_ci": [
+   0.475,
+   0.729
+  ],
+  "sens": 0.917,
+  "spec": 0.13,
+  "auc": 0.331,
+  "auc_ci": [
+   0.183,
+   0.485
+  ],
+  "confusion": {
+   "pos_called_pos": 33,
+   "pos_called_neg": 3,
+   "neg_called_pos": 20,
+   "neg_called_neg": 3
+  },
+  "always_pos": 0.61,
+  "always_pos_ci": [
+   0.475,
+   0.729
+  ],
+  "ratio_acc": 0.424,
+  "ratio_acc_ci": [
+   0.305,
+   0.542
+  ],
+  "ratio_auc": 0.615,
+  "model_minus_ratio_ci": [
+   0.068,
+   0.289
+  ],
+  "model_minus_always_ci": [
+   -0.085,
+   0.085
+  ],
+  "cant_tell": {
+   "answered": 15,
+   "right_of_answered": 4,
+   "acc_answered": 0.267,
+   "acc_answered_ci": [
+    0.059,
+    0.5
+   ]
+  }
+ },
+ "F_scored_by_A_vs_C": {
+  "n": 23,
+  "called_alz": 16,
+  "cant_tell": 5
+ },
+ "leak": {
+  "windows": 13282,
+  "shuffled_windows_acc": 0.823,
+  "by_person_acc": 0.728,
+  "model": "logistic regression C=0.1 on single 4-s windows, 95 features"
+ }
+}
