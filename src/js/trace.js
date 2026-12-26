@@ -41,6 +41,12 @@ export class Trace {
     this.startQuick();
   }
 
+  /** Empty screen, so one person's waves never sit under another person's name. */
+  clear() {
+    this.channels = undefined;
+    this.ctx.clearRect(this.left ?? 0, 0, this.w ?? 0, this.h ?? 0);
+  }
+
   /** Same waves, new color, swept in from the left. */
   recolor(color) {
     this.color = color;
@@ -119,7 +125,7 @@ export class Trace {
 
   frame(now) {
     this.request = 0;
-    if (!this.playing || !this.visible || document.hidden) return;
+    if (!this.channels || !this.playing || !this.visible || document.hidden) return;
     const elapsed = this.last ? Math.min(100, now - this.last) : 16;
     this.last = now;
     const speed = this.quick ? SAMPLES / this.quick : HZ / 1000;

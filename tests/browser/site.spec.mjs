@@ -102,6 +102,68 @@ test("filters show the right people", async ({ page }, info) => {
   }
 });
 
+const NAME = "#person-name";
+// A page without the offline helper (it would fetch the file by itself and hide the failure).
+const plain = (browser, info) => browser.newPage({ viewport: info.project.use.viewport, baseURL: info.project.use.baseURL ?? "http://127.0.0.1:3017", serviceWorkers: "block" });
+test("a slow download never shows one person's waves under another name", async ({ page }) => {
+  await page.route("**/clips.bin", async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+  await page.goto("/#people");
+  await ready(page);
+  await expect(page.locator("#ratio")).toHaveText(/^\d\.\d×$/);
+  await page.locator('.dot[data-id="sub-040"]').click();
+  await expect(page.locator(NAME)).toHaveText("A 61-year-old man");
+  await page.waitForTimeout(300);
+  await expect(page.locator("#ratio")).toHaveText("–");
+  await expect(page.locator("#clip-wait")).toBeVisible();
+  expect(await ink(page, "#person-trace")).toBe(0);
+  await expect(page.locator("#ratio")).toHaveText("1.7×");
+  await expect(page.locator("#clip-wait")).toBeHidden();
+  await page.waitForTimeout(1500);
+  expect(await ink(page, "#person-trace")).toBeGreaterThan(0.04);
+});
+
+test("the man from the top still opens if his own small file fails", async ({ browser }, info) => {
+  const page = await plain(browser, info); // plain page: the failed download is meant to be logged
+  await page.route("**/him.bin", (route) => route.abort());
+  await page.goto("/#people");
+  await ready(page);
+  await expect(page.locator("#hero-error")).toBeVisible();
+  await expect(page.locator("#ratio")).toHaveText(/^\d\.\d×$/);
+  await expect(page.locator("#clip-error")).toBeHidden();
+  await page.close();
+});
+
+test("a failed recording leaves an empty screen and a message, and a second tap works", async ({ browser }, info) => {
+  const page = await plain(browser, info);
+  let broken = true;
+  await page.route("**/clips.bin", (route) => (broken ? route.abort() : route.continue()));
+  await page.goto("/#people");
+  await ready(page);
+  await page.locator('.dot[data-id="sub-040"]').click();
+  await expect(page.locator("#clip-error")).toBeVisible();
+  await expect(page.locator("#ratio")).toHaveText("–");
+  expect(await ink(page, "#person-trace")).toBe(0);
+  broken = false;
+  await page.locator('.dot[data-id="sub-040"]').click();
+  await expect(page.locator("#ratio")).toHaveText("1.7×");
+  await page.close();
+});
+
+test("the address always names the person on screen, and a shared link opens on them", async ({ page }) => {
+  await page.goto("/#people");
+  await ready(page);
+  await page.locator('.dot[data-id="sub-001"]').click();
+  await page.locator('[data-filter="healthy"]').click();
+  const shown = await page.locator('.dot[aria-pressed="true"]').getAttribute("data-id");
+  expect(shown).not.toBe("sub-001");
+  expect(new URL(page.url()).searchParams.get("person")).toBe(shown);
+  await page.goto("/how/");
+  await page.goto("/?person=sub-040#people");
+  await ready(page);
+  await expect(page.locator(NAME)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(NAME)).toHaveText("A 61-year-old man");
+});
+
 test("dots sit in the zone that matches the AI's answer and never overlap", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#people");
@@ -147,6 +209,12 @@ test("works by keyboard alone", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#answer")).toBeVisible();
   const before = page.locator('.dot[data-id="sub-085"]');
+  await before.focus();
+  // Right arrow goes left to right through his group, never jumping back.
+  const steps = [];
+  await page.locator('[data-group="healthy"] .dot').first().focus();
+  for (let i = 0; i < 6; i++) { await page.keyboard.press("ArrowRight"); steps.push(await page.evaluate(() => ({ lane: document.activeElement.closest(".lane").dataset.group, x: document.activeElement.getBoundingClientRect().x }))); }
+  for (let i = 1; i < 6; i++) if (steps[i].lane === steps[i - 1].lane) expect(steps[i].x).toBeGreaterThanOrEqual(steps[i - 1].x - 1);
   await before.focus();
   await page.keyboard.press("ArrowLeft");
   const id = await page.evaluate(() => document.activeElement.dataset.id);

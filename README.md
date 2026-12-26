@@ -12,13 +12,13 @@ Research demo, not a diagnosis.
 
 | Question | Result |
 |---|---|
-| Alzheimer's or healthy? | 48 of 65 right. Always saying "Alzheimer's" gets 36 of 65. The true score could be anywhere from 63% to 85%. |
+| Alzheimer's or healthy? | 48 of 65 right. Always saying "Alzheimer's" gets 36 of 65. The true score is probably between 63% and 85% (the 95% range). |
 | When it is sure | 38 of 45 right. It says "can't tell" for the other 20. |
 | One number alone (how slow the waves are) | 47 of 65. My AI uses 95 numbers and did not clearly beat it. |
-| People with frontotemporal dementia | It puts 16 of 23 on the Alzheimer's side. |
-| Same person in training and test (the wrong way) | 82.3% instead of 72.8% |
+| People with frontotemporal dementia | It puts 16 of 23 on the Alzheimer's side when it has to answer (50% cut), and flags 13 when it may say "can't tell". |
+| Same person in training and test (the wrong way) | 82.3% instead of 72.8% (single 4-second pieces, simpler model) |
 
-I wrote the test plan before I saw any score: `open-data/PLAN.md`, with its time stamp in `open-data/PLAN-commit-log.txt`.
+I wrote the test plan before I saw any score: `open-data/PLAN.md`, with its time stamp in `open-data/PLAN-commit-log.txt` (copied from the separate folder where I did the science).
 
 ## How it works
 
@@ -33,7 +33,7 @@ data/  ->  build.mjs  ->  dist/  (plain HTML, CSS and JavaScript, no server)
                               src/sw.js        keeps a copy so it works with the network off
 ```
 
-Every number on the page is worked out from `data/scores.json` and `data/people.json` in `src/numbers.mjs`. A test works them out a second way and compares.
+Every test score on the page is worked out from `data/scores.json` and `data/people.json` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
 
 ## Run it
 

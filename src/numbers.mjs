@@ -8,6 +8,10 @@ export function numbers(scores, people) {
   const ages = people.map((p) => p.age);
   const him = people.find((p) => p.id === "sub-085");
   const inGroup = (g) => people.filter((p) => p.group === g);
+  const middle = (g) => { // median of the slow-wave number
+    const l = inGroup(g).map((p) => p.theta_alpha_ratio).sort((a, b) => a - b);
+    return ((l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2).toFixed(1);
+  };
   const calls = (g) => Object.fromEntries(["alzheimers", "cant_tell", "healthy"].map((c) => [c, inGroup(g).filter((p) => p.call === c).length]));
   return {
     people: people.length,
@@ -21,6 +25,7 @@ export function numbers(scores, people) {
     one: { right: Math.round(a.ratio_acc * a.n), n: a.n },
     ftd: { flagged: scores.F_scored_by_A_vs_C.called_alz, n: scores.F_scored_by_A_vs_C.n },
     versus: { right: f.confusion.pos_called_pos + f.confusion.neg_called_neg, n: f.n, always: f.n_pos },
+    middle: { alzheimers: middle("alzheimers"), healthy: middle("healthy"), ftd: middle("ftd") },
     leak: { mixed: (scores.leak.shuffled_windows_acc * 100).toFixed(1), apart: (scores.leak.by_person_acc * 100).toFixed(1), windows: scores.leak.windows.toLocaleString("en-US"),
       gap: ((scores.leak.shuffled_windows_acc - scores.leak.by_person_acc) * 100).toFixed(1) },
   };
@@ -29,6 +34,7 @@ export function numbers(scores, people) {
 export const LINKS = {
   undiagnosed: "https://www.alzint.org/news-events/news/over-41-million-cases-of-dementia-go-undiagnosed-across-the-globe-world-alzheimer-report-reveals/",
   ftd: "https://theaftd.org/what-is-ftd/disease-overview",
+  slowing: "https://doi.org/10.1155/2014/349249",
   leak: "https://doi.org/10.3389/fnins.2024.1373515",
   data: "https://doi.org/10.3390/data8060095",
   openneuro: "https://openneuro.org/datasets/ds004504",

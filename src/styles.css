@@ -50,7 +50,7 @@ nav a { white-space: nowrap; text-decoration: none; padding: 10px 0; }
 .first { background: linear-gradient(var(--scrub) 40%, var(--scrub-deep)); color: var(--bone); --focus: var(--ftd-lit); min-height: calc(100svh - 72px); display: flex; flex-direction: column; overflow: hidden; }
 .first-words { padding-top: 36px; align-items: end; }
 .first h1 { grid-column: 1 / 9; font-size: clamp(38px, 5.7vw, 84px); line-height: 1.01; letter-spacing: -0.035em; }
-.first h1 span { outline-offset: 8px; }
+.first h1 b { display: block; font-weight: inherit; }
 .first h1 span:focus { outline: none; }
 .first-side { grid-column: 9 / 13; padding-bottom: 8px; }
 .first-side p { color: var(--bone); margin-bottom: 14px; }
@@ -60,6 +60,8 @@ nav a { white-space: nowrap; text-decoration: none; padding: 10px 0; }
 .trace-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .trace-field .small-button { position: absolute; right: 48px; bottom: 20px; }
 .trace-error { color: inherit; font-weight: 600; padding: 16px 0; }
+.trace-wait { position: absolute; inset: 42% 0 auto; text-align: center; color: var(--bone); }
+.chart-note { font-weight: 600; padding-bottom: 14px; }
 .trace-field .trace-error { position: absolute; inset: 40% 24px auto; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   .first h1 span, .first-side > div { animation: rise 520ms var(--out) backwards; }
@@ -144,7 +146,7 @@ h2 { font-size: clamp(33px, 4.2vw, 58px); line-height: 1.04; letter-spacing: -0.
 .score-words p { font-size: 17px; line-height: 1.45; }
 .strokes { grid-column: 9 / 13; }
 .strokes svg { display: block; width: 100%; height: 62px; }
-.strokes .on { fill: var(--scrub-top); } .strokes .off { fill: #cbd6c6; }
+.strokes .on { fill: var(--scrub-top); } .fooled .on { fill: var(--alz); } .strokes .off { fill: #cbd6c6; }
 .strokes .mark { stroke: var(--alz); stroke-width: 4; }
 .strokes figcaption { font-size: 14.5px; line-height: 1.35; margin-top: 6px; color: #8f2f0d; font-weight: 600; }
 
@@ -219,7 +221,7 @@ th { background: var(--paper-down); }
   .people { padding-top: 48px; }
   .heading { margin-bottom: 26px; }
   .people .wrap { width: calc(100% - 24px); }
-  .people .heading, .filters, .filter-note { padding-inline: 8px; }
+  .people .heading, .filters, .filter-note, .chart-note { padding-inline: 8px; }
   .zones { font-size: 14px; }
   .lane h3, .lane p { padding: 0 4px; }
   .person { padding: 18px; }

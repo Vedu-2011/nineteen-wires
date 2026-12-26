@@ -59,19 +59,19 @@ ${body}
 `;
 }
 
-// A row of strokes, one per person. Filled = right.
-function strokes(right, n, label, mark) {
+// A row of strokes, one per person. Filled = right, except in the "fooled" row, where orange = wrong.
+function strokes(right, n, label, mark, fooled) {
   const gap = 600 / n;
   const width = Math.min(gap * 0.56, 12);
   const bars = Array.from({ length: n }, (_, i) => `<rect class="${i < right ? "on" : "off"}" x="${(i * gap + (gap - width) / 2).toFixed(2)}" width="${width.toFixed(2)}" height="44" rx="1"/>`).join("");
   const line = mark ? `<path class="mark" d="M${(mark.at * gap).toFixed(1)} -6V52"/>` : "";
-  return `<figure class="strokes"><svg viewBox="0 -8 600 62" preserveAspectRatio="none" role="img" aria-label="${label}">${bars}${line}</svg>${mark ? `<figcaption>${mark.words}</figcaption>` : ""}</figure>`;
+  return `<figure class="strokes${fooled ? " fooled" : ""}"><svg viewBox="0 -8 600 62" preserveAspectRatio="none" role="img" aria-label="${label}">${bars}${line}</svg>${mark ? `<figcaption>${mark.words}</figcaption>` : ""}</figure>`;
 }
 
-const row = ({ right, n, title, text, mark }) => `<article class="score">
+const row = ({ right, n, title, text, mark, fooled }) => `<article class="score">
 <p class="big"><span data-count>${right}</span> <small>of ${n}</small></p>
 <div class="score-words"><h3>${title}</h3><p>${text}</p></div>
-${strokes(right, n, `${right} of ${n}`, mark)}
+${strokes(right, n, `${right} of ${n}`, mark, fooled)}
 </article>`;
 
 const lane = (group, name, n, says) => `<section class="lane" data-group="${group}" aria-label="${name}">
@@ -86,7 +86,7 @@ export function home(n, assets) {
 <div class="wrap grid first-words">
 <h1>
 <span data-before>My AI is ${n.him.sure}% sure this man has Alzheimer’s.</span>
-<span data-after hidden id="answer" tabindex="-1">Frontotemporal dementia. A different disease.</span>
+<span data-after hidden id="answer" tabindex="-1">Frontotemporal dementia. <b>A different disease.</b></span>
 </h1>
 <div class="first-side" aria-live="polite">
 <div data-before>
@@ -94,7 +94,7 @@ export function home(n, assets) {
 <button class="main-button" id="reveal" type="button">See his real diagnosis</button>
 </div>
 <div data-after hidden>
-<p>My AI mostly measures how slow brain waves are, and both diseases slow them. So it was fooled.</p>
+<p>My AI mostly measures how slow brain waves are. In these recordings, the people with his disease had slower waves too. So it was fooled.</p>
 <p>It takes ${link(LINKS.ftd, "3.6 years on average")} to get this diagnosis right. It is often mistaken for Alzheimer’s.</p>
 <a class="main-button" href="#people">Meet all ${n.people} people</a>
 </div>
@@ -124,18 +124,19 @@ export function home(n, assets) {
 <button type="button" data-filter="cant_tell" aria-pressed="false">AI said can’t tell</button>
 </div>
 <p class="filter-note" id="filter-note" aria-live="polite"></p>
+<p class="quiet chart-note">${NOT}</p>
 <p class="trace-error" id="people-error" hidden>The list of people did not load. Check your connection and reload the page.</p>
 <div class="grid explore">
 <div class="chart" id="chart">
 <div class="zones" aria-hidden="true"><span>AI says healthy</span><span>Can’t tell</span><span>AI says Alzheimer’s</span></div>
+${lane("ftd", "Frontotemporal dementia", n.groups.ftd, `${n.calls.ftd.alzheimers} flagged as Alzheimer’s, ${n.calls.ftd.cant_tell} can’t tell, ${n.calls.ftd.healthy} called healthy`)}
 ${lane("alzheimers", "Alzheimer’s", n.groups.alzheimers, `${n.calls.alzheimers.alzheimers} flagged, ${n.calls.alzheimers.cant_tell} can’t tell, ${n.calls.alzheimers.healthy} called healthy`)}
 ${lane("healthy", "Healthy", n.groups.healthy, `${n.calls.healthy.healthy} called healthy, ${n.calls.healthy.cant_tell} can’t tell, ${n.calls.healthy.alzheimers} flagged as Alzheimer’s`)}
-${lane("ftd", "Frontotemporal dementia", n.groups.ftd, `${n.calls.ftd.alzheimers} flagged as Alzheimer’s, ${n.calls.ftd.cant_tell} can’t tell, ${n.calls.ftd.healthy} called healthy`)}
 </div>
 <article class="person" id="person" aria-labelledby="person-name">
 <header><h3 id="person-name" aria-live="polite">A ${him}</h3><p id="person-him">The man from the top of the page</p>
-<div class="steps"><button class="small-button" id="previous" type="button" aria-label="Previous person">Back</button><button class="small-button" id="next" type="button" aria-label="Next person">Next</button></div></header>
-<div class="person-trace"><canvas id="person-trace" role="img" aria-label="Ten seconds of this person’s brain waves, 19 lines."></canvas><button class="small-button" id="person-play" type="button">Pause</button></div>
+<div class="steps"><button class="small-button" id="previous" type="button" aria-label="Back to the previous person">Back</button><button class="small-button" id="next" type="button" aria-label="Next person">Next</button></div></header>
+<div class="person-trace"><p class="trace-wait" id="clip-wait" hidden>Loading this recording…</p><canvas id="person-trace" role="img" aria-label="Ten seconds of this person’s brain waves, 19 lines."></canvas><button class="small-button" id="person-play" type="button">Pause</button></div>
 <p class="trace-error" id="clip-error" hidden>This recording did not load. Check your connection and tap the person again.</p>
 <dl class="answers">
 <div><dt>My AI’s answer</dt><dd id="person-ai"></dd><dd class="detail" id="person-chance"></dd></div>
@@ -159,24 +160,24 @@ ${lane("ftd", "Frontotemporal dementia", n.groups.ftd, `${n.calls.ftd.alzheimers
 <h2 id="score-title">How good is it, honestly?</h2>
 <p>I wrote the test plan down before I saw any score. These are the first and only results. ${NOT}</p>
 </div>
-${row({ right: n.main.right, n: n.main.n, title: "Alzheimer’s or healthy?", text: `Each person was scored by a model that never saw them. The group is small, so the true score could be anywhere from ${n.main.low}% to ${n.main.high}%.`, mark: { at: n.main.always, words: `The line: always saying “Alzheimer’s” gets ${n.main.always} of ${n.main.n}` } })}
-${row({ right: n.sure.right, n: n.sure.n, title: "When it is sure", text: `It says “can’t tell” for the other ${n.sure.silent} people, instead of guessing.` })}
+${row({ right: n.main.right, n: n.main.n, title: "Alzheimer’s or healthy?", text: `Each person was scored by a model that never saw them. The group is small, so the true score is probably between ${n.main.low}% and ${n.main.high}% (the 95% range). Here it always has to answer: 50% or more counts as Alzheimer’s.`, mark: { at: n.main.always, words: `The line: always saying “Alzheimer’s” gets ${n.main.always} of ${n.main.n}` } })}
+${row({ right: n.sure.right, n: n.sure.n, title: "When it is sure", text: `Same people, but now it may say “can’t tell”. It does that for the other ${n.sure.silent}.` })}
 ${row({ right: n.one.right, n: n.one.n, title: "What one number gets", text: `That number is how slow the waves are. My AI uses 95 numbers, and it did not clearly beat this one.` })}
-${row({ right: n.ftd.flagged, n: n.ftd.n, title: "Fooled by the other disease", text: `People with frontotemporal dementia it puts on the Alzheimer’s side. Asked to tell the two diseases apart, it got ${n.versus.right} of ${n.versus.n}, the same as always guessing Alzheimer’s.` })}
+${row({ right: n.ftd.flagged, n: n.ftd.n, title: "Fooled by the other disease", text: `People with frontotemporal dementia it puts on the Alzheimer’s side when it has to answer. (With “can’t tell” allowed, it is the ${n.calls.ftd.alzheimers} in the chart above.) Asked to tell the two diseases apart, it got ${n.versus.right} of ${n.versus.n}, the same as always guessing Alzheimer’s.`, fooled: true })}
 </div>
 </section>
 
 <section class="leak" id="leak" aria-labelledby="leak-title">
 <div class="wrap grid">
 <div class="leak-words">
-<h2 id="leak-title">The same AI can look ${n.leak.gap} points better if you test it wrong</h2>
+<h2 id="leak-title">The same kind of AI can look ${n.leak.gap} points better if you test it wrong</h2>
 <p>The mistake: putting the same person’s brain waves in both the training and the test. The AI gets to know the person, not the disease.</p>
 <p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p>
 </div>
 <div class="bars">
 <div><p class="bar-number">${n.leak.mixed}%</p><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="wrongway" width="${n.leak.mixed}" height="10"/></svg><p>Same person in training and test</p></div>
 <div><p class="bar-number">${n.leak.apart}%</p><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="rightway" width="${n.leak.apart}" height="10"/></svg><p>People kept apart, the honest way</p></div>
-<p class="quiet">Tested on ${n.leak.windows} pieces of recording, 4 seconds each.</p>
+<p class="quiet">This test scored ${n.leak.windows} single pieces of recording, 4 seconds each. The scores above are for whole people, so the two don’t compare.</p>
 </div>
 </div>
 </section>
@@ -234,7 +235,11 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I wrote the plan and saved it with a time stamp before I ran any score. <a href="/open-data/PLAN.md">Read the plan</a> and <a href="/open-data/PLAN-commit-log.txt">its time stamp</a>.</p>
+<p>I wrote the plan and saved it with a time stamp before I ran any score. <a href="/open-data/PLAN.md">Read the plan</a> and <a href="/open-data/PLAN-commit-log.txt">its time stamp</a>. (The time stamp is copied from the separate folder where I did the science.)</p>
+<p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
+
+<h2>Why it gets fooled</h2>
+<p>Slower brain waves are a ${link(LINKS.slowing, "known sign of Alzheimer’s")}. In these recordings, the people with frontotemporal dementia had slower waves too. The middle person’s slow-wave number was ${n.middle.healthy} in the healthy group, ${n.middle.alzheimers} with Alzheimer’s and ${n.middle.ftd} with frontotemporal dementia. That is only what I measured here. The same review says this test usually looks normal in frontotemporal dementia.</p>
 
 <h2>The meter on each person</h2>
 <p>When you tap a person, your browser reads their 10 seconds and compares slow waves (theta) with faster ones (alpha), averaged over the 19 wires. A short clip can differ from the whole recording, so I show both. My AI used the whole recording.</p>

@@ -24,7 +24,10 @@ const get = async (path) => {
 };
 const loadPack = () => (pack ??= get("clips.bin").then((r) => r.arrayBuffer()).catch((e) => { pack = undefined; throw e; }));
 async function clipOf(id) {
-  if (id === HIM) return decodeClip(await him);
+  if (id === HIM) {
+    const own = await him.catch(() => null); // his small file failed: use the big one
+    if (own) return decodeClip(own);
+  }
   return decodeClip(await loadPack(), people.findIndex((p) => p.id === id) * CLIP_BYTES);
 }
 const him = get("him.bin").then((r) => r.arrayBuffer());
@@ -66,7 +69,7 @@ async function startPeople() {
   let token_ = 0;
 
   const filters = {
-    all: { test: () => true, note: () => "All 88 people. The biggest surprise is the bottom group." },
+    all: { test: () => true, note: () => `All ${people.length} people. The surprise is the gold diamonds: people with frontotemporal dementia, a disease my AI was never taught.` },
     alzheimers: { test: (p) => p.group === "alzheimers", note: (l) => `${l.length} people with Alzheimer’s. My AI flags ${count(l, "alzheimers")}, can’t tell for ${count(l, "cant_tell")}, and calls ${count(l, "healthy")} healthy.` },
     healthy: { test: (p) => p.group === "healthy", note: (l) => `${l.length} healthy people. My AI calls ${count(l, "healthy")} healthy, can’t tell for ${count(l, "cant_tell")}, and flags ${count(l, "alzheimers")} as Alzheimer’s.` },
     ftd: { test: (p) => p.group === "ftd", note: (l) => `${l.length} people with frontotemporal dementia, a disease my AI was never taught. It flags ${count(l, "alzheimers")} as Alzheimer’s.` },
@@ -88,13 +91,15 @@ async function startPeople() {
       dot.dataset.id = p.id;
       dot.append($(`#glyph-${p.group}`).content.cloneNode(true));
       dot.setAttribute("aria-label", `${wordFor(p)}, ${p.age}. Real diagnosis: ${GROUPS[p.group].name}. My AI: ${answerFor(p)}.`);
-      dot.addEventListener("click", () => select(p.id, true));
+      dot.addEventListener("click", () => select(p.id, { fromTap: true }));
       box.append(dot);
       dots.set(p.id, dot);
     }
   }
   const narrow = matchMedia("(max-width: 760px)");
+  let reading = [];
   function place() {
+    reading = [];
     const zones = narrow.matches ? [5, 4, 5] : [10, 9, 10];
     const columns = zones[0] + zones[1] + zones[2];
     const chart = $("#chart");
@@ -105,6 +110,7 @@ async function startPeople() {
     for (const lane of $$(".lane")) {
       const spots = layoutDots(people.filter((p) => p.group === lane.dataset.group), zones, 8);
       lane.style.setProperty("--rows", Math.max(...[...spots.values()].map((s) => s.row)) + 1);
+      reading.push(...[...spots].sort(([, a], [, b]) => a.col - b.col || a.row - b.row).map(([id]) => id));
       for (const [id, { col, row }] of spots) {
         dots.get(id).style.setProperty("--col", col);
         dots.get(id).style.setProperty("--row", row);
@@ -130,7 +136,6 @@ async function startPeople() {
   }
 
   // Arrow keys move between dots, so the chart is one tab stop.
-  const reading = [...dots.keys()];
   $("#chart").addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     const id = event.target.dataset?.id;
@@ -158,7 +163,7 @@ async function startPeople() {
   // One person
   const trace = new Trace($("#person-trace"), { color: token("--bone"), wire: token("--wire") });
   playButton($("#person-play"), trace);
-  async function select(id, fromTap = false) {
+  async function select(id, { fromTap = false, first = false } = {}) {
     selected = id;
     const mine = ++token_;
     const p = people.find((q) => q.id === id);
@@ -175,7 +180,7 @@ async function startPeople() {
     $("#person-result").textContent = p.call === "cant_tell" ? "My AI did not guess." : isWrong(p) ? "My AI was wrong." : "My AI was right.";
     $("#person").dataset.group = p.group;
     $("#whole").textContent = `${p.theta_alpha_ratio.toFixed(1)}×`;
-    if (fromTap || params.has("person")) {
+    if (!first) {
       const url = new URL(location.href);
       url.searchParams.set("person", id);
       history.replaceState(null, "", url);
@@ -186,17 +191,23 @@ async function startPeople() {
       // Laptop: only moves if the brain waves are partly off the screen.
       $(".person-trace").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     }
+    $("#ratio").textContent = "–";
+    $("#needle").style.opacity = 0;
+    $("#clip-wait").hidden = false;
+    $("#clip-error").hidden = true;
+    trace.clear();
     try {
       const channels = await clipOf(id);
       if (mine !== token_) return;
-      $("#clip-error").hidden = true;
+      $("#clip-wait").hidden = true;
       const ratio = thetaAlphaRatio(channels);
       $("#ratio").textContent = `${ratio.toFixed(1)}×`;
+      $("#needle").style.opacity = 1;
       $("#needle").style.transform = `translateX(${Math.min(100, (ratio / METER_MAX) * 100)}%)`;
       trace.show(channels, token(GROUPS[p.group].light));
     } catch {
       if (mine !== token_) return;
-      $("#ratio").textContent = "–";
+      $("#clip-wait").hidden = true;
       $("#clip-error").hidden = false;
     }
   }
@@ -205,9 +216,6 @@ async function startPeople() {
     const list = matching();
     const at = list.findIndex((p) => p.id === selected);
     select(list[(at + by + list.length) % list.length].id);
-    const url = new URL(location.href);
-    url.searchParams.set("person", selected);
-    history.replaceState(null, "", url);
   }
   $("#previous").addEventListener("click", () => step(-1));
   $("#next").addEventListener("click", () => step(1));
@@ -224,7 +232,10 @@ async function startPeople() {
     });
   }
   $("#filter-note").textContent = filters.all.note();
-  await select(selected);
+  // A shared link opens on the person it names. (A reload keeps the visitor's own place.)
+  const shared = params.get("person") === selected && performance.getEntriesByType("navigation")[0]?.type !== "reload";
+  await select(selected, { first: true });
+  if (shared) $("#person").scrollIntoView({ block: "start" });
   document.documentElement.dataset.ready = "yes";
   loadPack().then(() => { document.documentElement.dataset.pack = "yes"; }).catch(() => {});
 }
