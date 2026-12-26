@@ -1,5 +1,9 @@
 import { LINKS } from "./numbers.mjs";
 
+// Link previews need a full address. Set SITE_URL, or the host fills it in while building.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const SITE = process.env.SITE_URL || (host ? `https://${host}` : "");
+
 const NOT = "Research demo, not a diagnosis.";
 const link = (href, words) => `<a href="${href}" rel="noreferrer">${words}</a>`;
 
@@ -22,7 +26,7 @@ function shell({ title, description, assets, path, body, home = false }) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/share.jpg">
+<meta property="og:image" content="${SITE}/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="${assets}display.woff2" as="font" type="font/woff2" crossorigin>

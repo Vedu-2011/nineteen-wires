@@ -9,7 +9,7 @@ const SPOTS = {
 const NAMES = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2", "F7", "F8", "T3", "T4", "T5", "T6", "Fz", "Cz", "Pz"];
 // Lines run from the front of the head (top) to the back (bottom), so the wires barely cross.
 const ORDER = Object.keys(SPOTS).sort((a, b) => SPOTS[a][1] - SPOTS[b][1] || SPOTS[b][0] - SPOTS[a][0]).map((n) => NAMES.indexOf(n));
-const MICROVOLTS_PER_ROW = 62;
+const MICROVOLTS_PER_ROW = 78; // the first screen on a phone uses 110, its rows are closer
 const GAP = 16; // blank strip in front of the pen, in samples
 
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -83,8 +83,9 @@ export class Trace {
     this.radius = this.head ? Math.min(h * 0.36, small ? 46 : 150) : 0;
     this.left = this.head ? this.radius * 2 + (small ? 62 : 190) : 0;
     this.lineWidth = small ? 1.1 : 1.35;
-    this.top = h * 0.06;
-    this.row = (h * 0.88) / (CHANNELS - 1);
+    this.microvolts = small && this.head ? 110 : MICROVOLTS_PER_ROW;
+    this.top = h * 0.08;
+    this.row = (h * 0.84) / (CHANNELS - 1);
     if (this.head) this.drawHead(small);
     if (this.channels && !force) this.drawAll();
   }
@@ -94,7 +95,7 @@ export class Trace {
   }
 
   y(row, channel, sample) {
-    return this.top + row * this.row - ((this.channels[channel][sample] - this.means[channel]) / MICROVOLTS_PER_ROW) * this.row;
+    return this.top + row * this.row - ((this.channels[channel][sample] - this.means[channel]) / this.microvolts) * this.row;
   }
 
   segment(from, to) {

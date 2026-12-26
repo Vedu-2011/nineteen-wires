@@ -182,6 +182,9 @@ async function startPeople() {
     }
     if (fromTap && matchMedia("(max-width: 1000px)").matches) {
       $("#person").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    } else if (fromTap) {
+      // Laptop: only moves if the brain waves are partly off the screen.
+      $(".person-trace").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     }
     try {
       const channels = await clipOf(id);

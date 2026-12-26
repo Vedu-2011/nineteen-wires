@@ -22,7 +22,7 @@ export function numbers(scores, people) {
     ftd: { flagged: scores.F_scored_by_A_vs_C.called_alz, n: scores.F_scored_by_A_vs_C.n },
     versus: { right: f.confusion.pos_called_pos + f.confusion.neg_called_neg, n: f.n, always: f.n_pos },
     leak: { mixed: (scores.leak.shuffled_windows_acc * 100).toFixed(1), apart: (scores.leak.by_person_acc * 100).toFixed(1), windows: scores.leak.windows.toLocaleString("en-US"),
-      gap: Math.round((scores.leak.shuffled_windows_acc - scores.leak.by_person_acc) * 100) },
+      gap: ((scores.leak.shuffled_windows_acc - scores.leak.by_person_acc) * 100).toFixed(1) },
   };
 }
 
