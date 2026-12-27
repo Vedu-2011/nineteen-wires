@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "serve": "node tests/serve.mjs",
+    "gallery": "node build.mjs && node tools/make-gallery.mjs",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "test:browser": "node build.mjs && playwright test",
     "test": "npm run build && npm run test:unit && npm run test:browser"

@@ -16,8 +16,9 @@ From data/scores.json. This was the first and only scoring. The plan was committ
 - "Can't tell" rule (probability between 0.35 and 0.65, fixed before scoring): it answers for 45 of 65 and is right on 38 of those (84.4%, range 73.7 to 95.0). It says can't tell for 20.
 - Frontotemporal dementia, 23 people, scored by the Alzheimer's-vs-healthy model: 16 of 23 land on the Alzheimer's side of 0.5. With the can't-tell rule: 13 "Alzheimer's", 5 "can't tell", 5 "healthy".
 - Alzheimer's vs frontotemporal, same recipe, 59 people: 36 right (61.0%), the same as always saying Alzheimer's (36 of 59). It could not tell them apart (AUC 0.331; it called 20 of 23 FTD people Alzheimer's).
-- Leak check on 13,282 four-second windows: 82.3% when windows are shuffled (same person in training and test), 72.8% when people are kept apart.
-- sub-085: man, 64, frontotemporal dementia. The model's Alzheimer's probability for him: 0.9987.
+- Leak check on 13,282 four-second windows: 82.3% when windows are shuffled (same person in training and test), 72.8% when people are kept apart. The wrong way looks 9.5 points better.
+- sub-085: man, 64, frontotemporal dementia. The model's Alzheimer's probability for him: 0.9987, shown on the site as 99.9%.
+- The waves on the site are a 10-second piece of each person's recording. The AI used the whole recording.
 
 # Sources and numbers on slow waves
 
