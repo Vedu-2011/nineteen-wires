@@ -192,6 +192,35 @@ test("Cancel stops the run for good, and the next file still gets the right answ
   expect(await onScreen(page)).toEqual(fromReference(reference("sample-no-leak")));
 });
 
+test("clicking a sample while a file runs never shows the file's answer under the sample's name", async ({ page }) => {
+  await openCheck(page);
+  await page.route("**/sample-no-leak.csv", async (route) => { await new Promise((r) => setTimeout(r, 9000)); await route.continue(); });
+  await page.locator("#file").setInputFiles("data/sample-second-dataset.csv");
+  await expect(page.locator("#running-words")).toContainText("% done", LONG);
+  await page.locator('[data-sample="sample-no-leak"]').click();
+  await page.waitForTimeout(7000); // the first file would have finished by now
+  await expect(page.locator("#tool-result")).toBeHidden();
+  await expect(page.locator("#running-words")).toHaveText("Loading the file…");
+  await expect(page.locator("#tool-result")).toBeVisible(LONG);
+  expect(await onScreen(page)).toEqual(fromReference(reference("sample-no-leak")));
+});
+
+test("a file the check does not fit gets no verdict, and the reason is right under it", async ({ page }) => {
+  await openCheck(page);
+  const noise = (i) => `${(i * 7919) % 101},${(i * 104729) % 97}`;
+  for (const [name, text, reason] of [
+    ["one-row.csv", rows(60, (i) => `p${i},${i % 2 ? "a" : "b"},${noise(i)}`), "never had the same person in training and test"],
+    ["both.csv", rows(600, (i) => `p${Math.floor(i / 20)},${i % 2 ? "off" : "on"},${Math.floor(i / 20)}.${i % 7},${i % 5}`), "30 people have rows in both groups."],
+  ]) {
+    await page.locator("#file").setInputFiles(file(name, text));
+    await expect(page.locator("#result-name")).toHaveText(name, LONG);
+    await expect(page.locator("#verdict")).toHaveText("I can’t tell with this file.");
+    await expect(page.locator("#result-notes")).toContainText(reason);
+    await expect(page.locator("#verdict + #result-notes")).toBeVisible();
+    await expect(page.locator("#tool-result").getByText(WARNING)).toBeVisible();
+  }
+});
+
 base.describe("when it breaks", () => {
   base.use({ serviceWorkers: "block" });
   base("the checker's code never arrives", async ({ page }) => {
@@ -252,6 +281,15 @@ test("two live coin flips: new random coins each time, and the scores are the re
   expect(tosses[0]).not.toBe(tosses[1]);
 });
 
+test("the scores are on screen after a flip, even with the button at the bottom edge", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#flip").evaluate((b) => scrollTo({ top: scrollY + b.getBoundingClientRect().bottom - innerHeight + 10, behavior: "instant" }));
+  await page.locator("#flip").evaluate((b) => b.click());
+  await expect(page.locator("#flip")).toBeEnabled({ timeout: 30000 });
+  await expect(page.locator("#flip-usual")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#flip-strict")).toBeInViewport({ ratio: 1 });
+});
+
 test("the coins spin, but stay still for people who ask for less motion", async ({ page }) => {
   await page.goto("/");
   const spinning = () => page.evaluate(() => { document.querySelector("#flip").click(); return [...document.querySelectorAll("#coins .coin")].filter((c) => c.getAnimations().length).length; });
@@ -282,5 +320,7 @@ test("the coins and the checker work by keyboard alone", async ({ page }) => {
   await page.goto("/");
   await page.locator("#flip").focus();
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // a second press while it runs does nothing
   await expect(page.locator("#flip-says")).toContainText("The usual test scored", { timeout: 30000 });
+  await expect(page.locator("#flip")).toBeFocused();
 });

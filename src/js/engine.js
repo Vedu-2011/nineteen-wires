@@ -86,7 +86,7 @@ async function eachRow(blob, onRow, pause) {
 }
 
 const NUMBER = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
-const isBlank = (cells) => cells.length === 1 && cells[0].trim() === "";
+const isBlank = (cells) => cells.every((c) => c.trim() === ""); // also the ",,,," rows a spreadsheet app leaves at the end
 
 /** CSV file -> table. `pause(share)` is awaited often, so the caller can show progress or stop. */
 export async function readTable(blob, pause = async () => {}) {
@@ -121,7 +121,10 @@ export async function readTable(blob, pause = async () => {}) {
     if (isBlank(cells)) return;
     if (++row < 0) return; // the header
     if (cells.length !== d + 2) throw new FileProblem(`Row ${line} has ${cells.length} columns, but the first row has ${d + 2}.`);
-    labels.add(cells[1]);
+    const who = cells[0].trim(); // "p3" and "p3 " are one person
+    const group = cells[1].trim();
+    if (!who || !group) throw new FileProblem(`Row ${line} has no ${who ? "group" : "person"} in it. Fill it in, or take that row out.`);
+    labels.add(group);
     if (labels.size > 2) throw new FileProblem(`The second column must have exactly 2 different groups. I found at least 3: ${[...labels].map((l) => `“${short(l)}”`).join(", ")}.`);
     const keep = row % keepEvery === 0;
     const at = row / keepEvery;
@@ -135,9 +138,9 @@ export async function readTable(blob, pause = async () => {}) {
       if (keep) X[at * d + j] = value;
     }
     if (!keep) return;
-    if (!people.has(cells[0])) people.set(cells[0], people.size);
-    person[at] = people.get(cells[0]);
-    label[at] = cells[1];
+    if (!people.has(who)) people.set(who, people.size);
+    person[at] = people.get(who);
+    label[at] = group;
   }, (share) => pause(0.5 + share / 2));
 
   const names = [...new Set(label)].sort();
@@ -248,11 +251,15 @@ export async function check(table, pause = async () => {}) {
   for (let i = 0; i < n; i++) seen[person[i]].add(i % FOLDS);
   let mixed = 0;
   for (let i = 0; i < n; i++) if (seen[person[i]].size > 1) mixed++;
+  // People with rows in both groups (before and after a medicine, say). One coin per person does not fit such a file.
+  const groups = Array.from({ length: people }, () => new Set());
+  for (let i = 0; i < n; i++) groups[person[i]].add(y[i]);
+  const inBoth = groups.filter((g) => g.size > 1).length;
   const ones = y.reduce((s, v) => s + v, 0);
   return {
     rows: n, people, features: table.d, labels: table.labels, total: table.total, keepEvery: table.keepEvery,
     real: both(y), coin_flip: flips, coin_flip_mean: mean,
-    header_is_numbers: table.headerIsNumbers, mixed: mixed / n, bigger_group: Math.max(ones, n - ones) / n, leak: mean.shuffled >= 0.6,
+    header_is_numbers: table.headerIsNumbers, mixed: mixed / n, in_both: inBoth, fits: mixed / n >= 0.5 && !inBoth, bigger_group: Math.max(ones, n - ones) / n, leak: mean.shuffled >= 0.6,
   };
 }
 

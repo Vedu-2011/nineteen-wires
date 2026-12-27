@@ -133,7 +133,7 @@ ${sampleButton("sample-no-leak", "Try a made-up file with no leak", "Made-up fil
 <p>It is a CSV file with column names on top, like this:</p>
 <div class="table-box" tabindex="0" role="region" aria-label="Example table"><table><thead><tr><th scope="col">person</th><th scope="col">label</th><th scope="col">slow</th><th scope="col">fast</th></tr></thead>
 <tbody><tr><td>p01</td><td>sick</td><td>0.42</td><td>0.11</td></tr><tr><td>p01</td><td>sick</td><td>0.39</td><td>0.14</td></tr><tr><td>p02</td><td>healthy</td><td>0.20</td><td>0.31</td></tr></tbody></table></div>
-<p>It needs at least 20 people and several rows for each. I use up to 6,000 rows and 400 number columns. If your file has more rows, I keep every second or third row (and so on) and tell you.</p>
+<p>It needs at least 20 people and several rows for each. I use up to 6,000 rows and 400 number columns. If your file has more rows, I keep every second or third row (and so on) and tell you. A very big file can take a minute or two.</p>
 <p>Don’t put names in it. A code for each person is enough.</p>
 <p><a href="/data/sample-windows.csv" download>Download the sample</a></p>
 </details>
@@ -153,6 +153,7 @@ ${sampleButton("sample-no-leak", "Try a made-up file with no leak", "Made-up fil
 <div id="tool-result" hidden>
 <p class="result-name" id="result-name"></p>
 <${h3} id="verdict" tabindex="-1"></${h3}>
+<div id="result-notes"></div>
 <div class="pair">
 <${h4}>Coin-flip groups, where there is nothing real to find</${h4}>
 ${liveBar("coin-usual", usual, "wrongway")}
@@ -166,7 +167,6 @@ ${liveBar("real-strict", strict, "rightway")}
 <p class="quiet"><span id="gap"></span> <span id="guess"></span></p>
 </div>
 <div class="next"><${h4}>What do I do now?</${h4}><p>Test with people kept apart and report that number.</p></div>
-<div id="result-notes"></div>
 <p class="quiet" id="result-size"></p>
 <p class="quiet">“No problem found” can still be wrong. This uses one simple model, so a stronger model might recognize people from numbers this one can’t. It only looks for this one mistake.</p>
 </div>
@@ -201,7 +201,7 @@ export function home(n, assets, bytes) {
 <button class="main-button" id="reveal" type="button">See his real diagnosis</button>
 </div>
 <div data-after hidden>
-<p>My AI mostly measures how slow brain waves are. In these recordings, the people with his disease had slower waves too. So it was fooled.</p>
+<p>My AI leans on how slow brain waves are. In these recordings, the people with his disease had slower waves too. So it was fooled.</p>
 <p>It takes ${link(LINKS.ftd, "3.6 years on average")} to get this diagnosis right. It is often mistaken for Alzheimer’s.</p>
 <a class="main-button" href="#coins">See how a score can fool you</a>
 </div>
@@ -232,7 +232,7 @@ ${bar(strict, "rightway", n.coins.own.strict)}
 <div class="set"><h3>Parkinson’s data, ${n.coins.second.people} people, eyes open</h3><p class="quiet">Average of ${n.coins.second.rounds} rounds of coin flips</p>
 ${bar(usual, "wrongway", n.coins.second.usual)}
 ${bar(strict, "rightway", n.coins.second.strict)}
-<p class="quiet">I ran the same check on a second dataset from different labs. The effect was bigger. ${link(LINKS.second, "OpenNeuro ds004584")}, CC0.</p></div>
+<p class="quiet">I did the same kind of check on a second dataset from different labs. The effect was bigger. The two runs are not exactly alike: this one used ${n.second.rows} pieces and recordings with no cleaning. ${link(LINKS.second, "OpenNeuro ds004584")}, CC0.</p></div>
 </div>
 <div class="grid sets real-labels">
 <div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
@@ -298,7 +298,7 @@ ${lane("healthy", "Healthy", n.groups.healthy, `${n.calls.healthy.healthy} calle
 <div class="wrap">
 <div class="grid heading">
 <h2 id="score-title">How good is it, honestly?</h2>
-<p>I wrote each test plan down before I saw its scores. Nothing was run again to get a better number. ${NOT}</p>
+<p>I wrote each test plan down before I saw its scores. I show every result, the bad ones too. ${NOT}</p>
 </div>
 ${finding({ big: `<span data-count>${n.coins.second.whole}</span>%`, small: "on coin flips", title: "The usual test is that easy to fool", text: `What the usual test gave an AI on the Parkinson’s data (eyes open), for two groups I made up with coin flips. The strict test gave ${n.coins.second.strict}%.`, side: `<div class="beside"><p class="beside-number">${n.coins.own.whole}%</p><p>on my dementia data (eyes closed), same coin flips. The strict test gave ${n.coins.own.strict}%.</p></div>` })}
 ${finding({ ...counted(n.ftd.flagged, n.ftd.n), title: "Fooled by the other disease", text: `People with frontotemporal dementia it puts on the Alzheimer’s side when it has to answer. (With “can’t tell” allowed, it is the ${n.calls.ftd.alzheimers} in the chart above.)`, side: strokes(n.ftd.flagged, n.ftd.n, `${n.ftd.flagged} of ${n.ftd.n}`, undefined, true) })}
@@ -357,7 +357,7 @@ export function how(n, assets, model) {
 <li>The model is the simplest there is: it finds the most similar row it was trained on and copies that row’s group (nearest neighbor). All columns are put on the same scale first, using the training rows only.</li>
 <li>Both tests use 10 rounds. In each round, one tenth of the rows, or of the people, is hidden.</li>
 <li>The checker uses 5 fixed sets of coin flips, so the same file always gives the same answer. The coins on the first page are new every time you press the button.</li>
-<li>If the usual test averages 60% or more on coin flips, it says your numbers can recognize people. I fixed that rule in advance.</li>
+<li>If the usual test averages 60% or more on coin flips, it says your numbers can recognize people. The 60% line is my own choice, and it is not in my saved plans. If a file does not fit this check (one row per person, or people in both groups), it says it can’t tell.</li>
 <li>It uses at most 6,000 rows and 400 number columns.</li>
 </ul>
 <p>I also wrote the same maths in Python. The browser gives the same answers on all three sample files, to 4 decimals. A low coin-flip score does not prove a test is sound: a different AI, or a different mistake, could still fool it.</p>
@@ -395,7 +395,7 @@ export function how(n, assets, model) {
 <tr><td><a href="/open-data/PLAN-3.md">3. Coin flips</a></td><td>Dec 27, 02:01</td><td>Dec 27, 02:13</td></tr>
 <tr><td><a href="/open-data/PLAN-4.md">4. Second dataset</a></td><td>Dec 27, 02:25</td><td>Dec 27, 02:26</td></tr>
 </tbody></table></div>
-<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.</p>
+<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3 and 4 were rough guesses and run a few minutes late. Go by the saved ones.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 <p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
 
@@ -411,7 +411,7 @@ export function how(n, assets, model) {
 <li>The group is small: ${n.people} people.</li>
 <li>They all come from one hospital, so my AI may do worse somewhere else. The second dataset only tested the checker, not my AI.</li>
 <li>The checker looks for one mistake with one simple model.</li>
-<li>There is one recording per person.</li>
+<li>There is one recording per person. So when I say an AI recognizes the person, it could also be recognizing that day’s recording: the cap, the room, the machine. Either way, the score is not about the disease.</li>
 <li>The recordings were already cleaned. Raw ones are messier.</li>
 <li>Every healthy person here got a perfect 30 on the memory test. Real clinics see people in between, and that is harder.</li>
 <li>No doctor has reviewed this.</li>

@@ -86,7 +86,7 @@ test("the coin flips on both datasets, side by side, with eyes open or closed sa
   has(home, `The usual test gave ${one(near.shuffled_min)}% to ${one(near.shuffled_max)}%.`);
   has(home, `Another kind (logistic regression) got ${one(logistic.shuffled_mean)}% and ${one(logistic.by_person_mean)}%.`);
   has(home, `Parkinson’s data, ${v4.people} people, eyes open Average of ${v4.coin_flip.length} rounds of coin flips Usual test (windows shuffled): ${one(v4.coin_flip_mean.shuffled)}% Strict test (people kept apart): ${one(v4.coin_flip_mean.by_person)}%`);
-  has(home, "I ran the same check on a second dataset from different labs. The effect was bigger.");
+  has(home, "I did the same kind of check on a second dataset from different labs. The effect was bigger.");
   assert.ok(v4.coin_flip_mean.shuffled > near.shuffled_mean);
 });
 

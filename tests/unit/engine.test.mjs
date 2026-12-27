@@ -119,6 +119,24 @@ test("a row order that keeps people apart by accident is noticed", async () => {
   // 20 people taking turns: row number mod 10 always puts one person in one fold.
   const got = await check(await readTable(csv(people(400, (k) => `p${k % 20},${k % 2 ? "a" : "b"},${k % 20},${k % 3}`))));
   assert.equal(got.mixed, 0);
+  assert.equal(got.fits, false, "so there is no verdict");
+});
+
+test("one row per person, or people in both groups: the check says it does not fit", async () => {
+  const single = await check(await readTable(csv(people(60, (k) => `p${k},${k % 2 ? "a" : "b"},${(k * 37) % 61},${(k * 17) % 23}`))));
+  assert.deepEqual([single.mixed, single.in_both, single.fits], [0, 0, false]);
+  const pairs = await check(await readTable(csv(people(600, (k) => `p${Math.floor(k / 20)},${k % 2 ? "a" : "b"},${Math.floor(k / 20)}.${k % 3},1`))));
+  assert.deepEqual([pairs.mixed, pairs.in_both, pairs.fits], [1, 30, false]);
+  const usual = await check(await readTable(csv(read("data/sample-windows.csv"))));
+  assert.deepEqual([usual.mixed, usual.in_both, usual.fits], [1, 0, true]);
+});
+
+test("empty spreadsheet rows are skipped, stray spaces do not make a new person, and a missing name is an error", async () => {
+  const plain = await readTable(csv(people(24)));
+  const messy = await readTable(csv(`${people(24, (k) => `p${k}${k % 3 ? "" : " "}, ${k % 2 ? "a" : "b"} ,${k * 1.5},${k % 5}`)},,,\n , ,,\n`));
+  assert.deepEqual([messy.n, messy.people, messy.labels, messy.person], [plain.n, plain.people, plain.labels, plain.person]);
+  await fails(people(30, (k) => `${k === 4 ? "" : `p${k}`},g${k % 2},1,2`), /Row 6 has no person/);
+  await fails(people(30, (k) => `p${k},${k === 4 ? " " : `g${k % 2}`},1,2`), /Row 6 has no group/);
 });
 
 test("percent1 rounds once, halves up", () => {

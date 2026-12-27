@@ -92,7 +92,7 @@ h2 { font-size: clamp(33px, 4.2vw, 58px); line-height: 1.04; letter-spacing: -0.
 .coin { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--paper-down); font: 700 15px/1 "Display", sans-serif; }
 .coin.heads { background: var(--ink); color: var(--bone); }
 .coin.tails { background: var(--ftd-lit); color: #1d1a08; }
-.coins .main-button:disabled { opacity: 0.6; cursor: wait; }
+.coins .main-button[aria-disabled="true"] { opacity: 0.6; cursor: wait; }
 .coin-bars { grid-column: 7 / 13; }
 .bar-row p { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-weight: 600; line-height: 1.25; }
 .bar-row + .bar-row { margin-top: 20px; }

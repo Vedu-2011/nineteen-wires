@@ -56,6 +56,8 @@ const coinsBox = $("#coins");
 if (coinsBox) {
   const coins = [...coinsBox.querySelectorAll(".coin")];
   const button = $("#flip");
+  // Not `disabled`: that would throw a keyboard user off the button on every flip.
+  const busy = (on) => button.setAttribute("aria-disabled", on);
   const says = $("#flip-says");
   const rounds = [];
   let engine;
@@ -66,11 +68,11 @@ if (coinsBox) {
     file ??= sample("sample-windows", coinsBox.dataset.bytes).catch((e) => { file = undefined; throw e; });
     file.catch(() => {});
   };
-  near(coinsBox, prepare);
+  setTimeout(() => near(coinsBox, prepare), 1500); // let the first screen finish loading; a click gets it sooner
 
   const stop = (words) => {
     says.textContent = words;
-    button.disabled = false;
+    busy(false);
     $("#flip-progress").hidden = true;
   };
   const spread = (key) => {
@@ -78,8 +80,8 @@ if (coinsBox) {
     return `${percent1(Math.min(...all))}% to ${percent1(Math.max(...all))}%`;
   };
   button.addEventListener("click", async () => {
-    if (button.disabled) return;
-    button.disabled = true; // one round at a time
+    if (button.getAttribute("aria-disabled") === "true") return;
+    busy(true); // one round at a time
     prepare();
     const mine = crypto.getRandomValues(new Uint8Array(coins.length)).map((b) => b & 1);
     setBar("flip-usual");
@@ -92,6 +94,8 @@ if (coinsBox) {
     const tails = mine.reduce((s, c) => s + c, 0);
     const flipped = `${coins.length - tails} heads, ${tails} tails.`;
     says.textContent = `${flipped} Running both tests now…`;
+    const bars = $("#flip-strict-bar").parentElement; // on a phone the scores can sit under the edge of the screen
+    if (bars.getBoundingClientRect().bottom > innerHeight) bars.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "end" });
     const progress = $("#flip-progress");
     progress.hidden = false;
     progress.value = 0;
@@ -176,12 +180,13 @@ if (box) {
   function result(r, name) {
     $("#result-name").textContent = name;
     $("#result-size").textContent = `${count(r.rows)} rows, ${count(r.people)} people, ${count(r.features)} number ${r.features === 1 ? "column" : "columns"}. Groups: “${r.labels[0]}” and “${r.labels[1]}”.`;
-    $("#verdict").textContent = r.leak ? "These numbers can recognize people. A shuffled test on them can’t be trusted." : "I found no strong sign of person leak in this file.";
-    $("#tool-result").dataset.leak = r.leak;
+    $("#verdict").textContent = !r.fits ? "I can’t tell with this file." : r.leak ? "These numbers can recognize people. A shuffled test on them can’t be trusted." : "I found no strong sign of person leak in this file.";
+    $("#tool-result").dataset.leak = r.fits && r.leak;
     const notes = [];
     if (r.keepEvery > 1) notes.push(`Your file has ${count(r.total)} rows. I used 1 row in every ${r.keepEvery}, ${count(r.rows)} in all, to keep this quick.`);
     if (r.header_is_numbers) notes.push("Your first row looks like numbers. I read it as column names, so it was not tested.");
-    if (r.mixed < 0.5) notes.push(`In ${r.mixed === 0 ? "this file" : "most of this file"}, the usual test never had the same person in training and test, because of the row order or because people have only one row. So this check can’t say much here.`);
+    if (r.mixed < 0.5) notes.push(`In ${r.mixed === 0 ? "this file" : "most of this file"}, the usual test never had the same person in training and test, because of the row order or because people have only one row. So the scores below can’t show if it recognizes people.`);
+    if (r.in_both) notes.push(`${count(r.in_both)} ${r.in_both === 1 ? "person has" : "people have"} rows in both groups. This check flips one coin per person, so it only fits files where each person is in one group.`);
     $("#result-notes").replaceChildren(...notes.map((words) => Object.assign(document.createElement("p"), { textContent: words })));
     setBar("real-usual", r.real.shuffled);
     setBar("real-strict", r.real.by_person);
@@ -216,6 +221,7 @@ if (box) {
   for (const button of samples) {
     button.addEventListener("click", async () => {
       prepare();
+      engine.cancel(); // whatever ran before must not answer under this name
       const { sample: name, bytes, name: title } = button.dataset;
       const mine = start(title);
       $("#running-words").textContent = "Loading the file…";
