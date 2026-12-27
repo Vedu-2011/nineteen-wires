@@ -8,7 +8,8 @@ const config = JSON.parse(readFileSync(join(import.meta.dirname, "../vercel.json
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".txt": "text/plain", ".md": "text/plain", ".py": "text/plain" };
 const port = Number(process.argv[2] || 3017);
 createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+  let path = "/unreadable"; // an address that can't be read gets the not-found page
+  try { path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)); } catch {}
   let file = join(root, path);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
   const ok = existsSync(file);

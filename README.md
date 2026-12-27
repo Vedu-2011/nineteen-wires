@@ -18,7 +18,7 @@ Research demo, not a diagnosis.
 | People with frontotemporal dementia | It puts 16 of 23 on the Alzheimer's side when it has to answer (50% cut), and flags 13 when it may say "can't tell". |
 | Same person in training and test (the wrong way) | 82.3% instead of 72.8% (single 4-second pieces, simpler model) |
 
-I wrote the test plan before I saw any score: `open-data/PLAN.md`, with its time stamp in `open-data/PLAN-commit-log.txt` (copied from the separate folder where I did the science).
+I wrote the test plan before I saw any score: `open-data/PLAN.md`, with its time stamp in `open-data/PLAN-commit-log.txt`. The plan was committed at 22:30 UTC on December 26, 2026, before the scores file existed. To check, run `git clone open-data/plan-history.bundle` and read its `git log`. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
 
 ## How it works
 
@@ -48,6 +48,21 @@ npx playwright install chromium && npm run test:browser
 ```
 
 Set `SITE_URL=https://your-address` when you build so link previews find their picture.
+
+## Re-run my test
+
+These are the scripts that made the numbers. They were run on Dec 26 2026 on Python 3.13.
+
+1. Make a new folder with two folders inside it: `data/` and `code/`.
+2. From OpenNeuro ds004504 version 1.0.9 (https://openneuro.org/datasets/ds004504), download the 88 cleaned recordings in `derivatives/` (about 2.9 GB). Put all the `sub-..._eeg.set` files straight into `data/`, with no folders in between. Put `participants.tsv` in `data/` too.
+3. `pip install mne scipy scikit-learn numpy`
+4. Copy `open-data/features.py` and `open-data/score.py` into `code/`.
+5. From the folder that holds `data/` and `code/`, run both:
+
+```
+python code/features.py    # makes code/rel.npz, the 95 numbers per person
+python code/score.py       # makes code/scores-v1.json, compare it with open-data/scores-v1.json
+```
 
 ## What is weak
 

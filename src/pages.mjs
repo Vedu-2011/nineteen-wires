@@ -186,7 +186,7 @@ ${row({ right: n.ftd.flagged, n: n.ftd.n, title: "Fooled by the other disease", 
 <div class="wrap grid">
 <h2 id="who-title">75% of people with dementia are not diagnosed</h2>
 <div class="who-words">
-<p>That is ${link(LINKS.undiagnosed, "75% of 55 million people")} around the world. A brain-wave test is a common, fairly cheap hospital test. So could AI use it to help find dementia sooner?</p>
+<p>That is ${link(LINKS.undiagnosed, "75% of 55 million people")} around the world. A brain-wave test is a routine hospital test. So could AI use it to help find dementia sooner?</p>
 <p>That is why I built this. My honest answer today is: not yet. This page is for anyone who hears “AI can spot dementia” and wants to see what that really means, one person at a time.</p>
 </div>
 <div class="who-limits">
@@ -235,7 +235,7 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I wrote the plan and saved it with a time stamp before I ran any score. <a href="/open-data/PLAN.md">Read the plan</a> and <a href="/open-data/PLAN-commit-log.txt">its time stamp</a>. (The time stamp is copied from the separate folder where I did the science.)</p>
+<p>I wrote the plan and saved it with a time stamp before I ran any score. <a href="/open-data/PLAN.md">Read the plan</a> and <a href="/open-data/PLAN-commit-log.txt">its time stamp</a>. The plan was committed at 22:30 UTC on December 26, 2026, before the scores file existed. Anyone can check with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 
 <h2>Why it gets fooled</h2>
@@ -264,6 +264,7 @@ export function how(n, assets, model) {
 <h2 id="files">All the files</h2>
 <ul>
 <li><a href="/open-data/PLAN.md">The test plan</a> and <a href="/open-data/PLAN-commit-log.txt">when it was saved</a></li>
+<li><a href="/open-data/plan-history.bundle" download>The plan’s full history</a>, a git bundle</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
 <li><a href="/open-data/score.py">Script that trains and scores</a></li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
