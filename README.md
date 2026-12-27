@@ -39,7 +39,7 @@ Three kinds of AI on the coin-flip groups. Guessing gets about 50%.
 
 The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.2% on the dementia data.
 
-On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so I took out where muscle is strongest: the fast bands and the wires at the forehead, temples and near the jaw. With only the three slow bands on the inner wires, it still named the right person 15.8% of the time out of 88 and 43.7% out of 149. That is 14 and 65 times better than guessing. So the signature gets weaker without those parts, but it is not only muscle.
+On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw. So I took out the wires where that is strong: the forehead, the temples and near the jaw. It still named the right person 23.9% of the time out of 88 and 58.4% out of 149. Taking out the fast bands too gave 15.8% and 43.7%. That part is not a clean test: each band is a share of the whole signal, so the slow bands still show how much fast activity there was. So the signature gets weaker without those parts, and I can't say yet how much of it is muscle.
 
 | Numbers used | Dementia data, 88 people (guessing 1.1%) | Parkinson's data, 149 people (guessing 0.7%) |
 |---|---|---|
@@ -47,9 +47,9 @@ On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.33
 | Gamma removed | 28.8% (2006 of 6970) | 54.1% (967 of 1788) |
 | Edge wires removed | 23.9% (1663 of 6970) | 58.4% (1044 of 1788) |
 | Gamma and edge wires removed | 18.2% (1271 of 6970) | 47.1% (843 of 1788) |
-| Gamma, beta and edge wires removed (only the three slow bands on inner wires) | 15.8% (1101 of 6970) | 43.7% (781 of 1788) |
+| Gamma, beta and edge wires removed (only the three slow bands on the other wires) | 15.8% (1101 of 6970) | 43.7% (781 of 1788) |
 
-This removes where muscle is strongest. It can't prove what is brain and what is muscle. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
+Fast activity on the other wires can still be muscle, and the two wires at the back of the head, near the neck, stayed in. This can't prove what is brain and what is muscle. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
 
 Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer's-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got 73.8%.
 
@@ -121,7 +121,7 @@ python code/score.py       # makes code/scores-v1.json, compare it with open-dat
 
 - My AI: 88 people, one hospital, one recording each, already cleaned.
 - The checker uses one simple model and looks for one mistake. "No problem found" can still be wrong: a stronger model might recognize people from numbers this one can't.
-- "Who is this?" only matches a piece to one of the people in the same file, within one visit. Part of what it picks up may be muscle. Test 7 shows it is not only muscle, but can't say how much is.
+- "Who is this?" only matches a piece to one of the people in the same file, within one visit. Part of what it picks up may be muscle. Test 7 could not settle how much.
 - It cannot tell the two diseases apart: 36 of 59, the same as always guessing Alzheimer's.
 - No doctor has reviewed it.
 

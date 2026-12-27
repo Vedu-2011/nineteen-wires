@@ -86,7 +86,7 @@ Coin-flip groups, usual test / strict test:
 | Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
 | Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
 
-10. Fast activity on the scalp also picks up muscle tension in the head and jaw: Muthukumaraswamy, "High-frequency brain activity and muscle artifacts in MEG/EEG: a review and recommendations", Frontiers in Human Neuroscience, 2013. https://doi.org/10.3389/fnhum.2013.00138. Run 7 below takes those parts out.
+10. Fast activity on the scalp also picks up muscle tension in the head and jaw: Muthukumaraswamy, "High-frequency brain activity and muscle artifacts in MEG/EEG: a review and recommendations", Frontiers in Human Neuroscience, 2013. https://doi.org/10.3389/fnhum.2013.00138. Run 7 below tries to take that out.
 11. An earlier study of 109 people also found the fast bands identified people better than the slow ones: Demuru and Fraschini, 2020. https://arxiv.org/abs/2001.09424
 
 # Run 7: is it just muscle? (plan committed before its scores: open-data/PLAN-7.md commit a4ff364, scores commit 425da3f, score7.py, scores-v7.json)
@@ -99,11 +99,10 @@ The same task, pieces, split and model as run 6. Only the numbers it may use cha
 | Gamma removed | 28.8% (2006 of 6970) | 54.1% (967 of 1788) |
 | Edge wires removed | 23.9% (1663 of 6970) | 58.4% (1044 of 1788) |
 | Gamma and edge wires removed | 18.2% (1271 of 6970) | 47.1% (843 of 1788) |
-| Gamma, beta and edge wires removed (only the three slow bands on inner wires) | 15.8% (1101 of 6970) | 43.7% (781 of 1788) |
+| Gamma, beta and edge wires removed (only the three slow bands on the other wires) | 15.8% (1101 of 6970) | 43.7% (781 of 1788) |
 
 - Edge wires, taken out: Fp1 Fp2 F7 F8 T3 T4 T5 T6 (the second dataset calls the last four T7 T8 P7 P8).
-- Inner wires, dementia (11): F3 F4 C3 C4 P3 P4 O1 O2 Fz Cz Pz. Parkinson's (10): F3 F4 C3 C4 P3 P4 O1 O2 Fz Cz.
-- 15.8% is 14 times the 1.1% that guessing gets. 43.7% is 65 times the 0.7%. Both are worked out before rounding (1101 / 6970 x 88 and 781 / 1788 x 149).
-- "Not only muscle" means the person is still named far above guessing with those parts out. This removes where muscle is strongest. It can't prove what is brain and what is muscle.
+- Wires left in, dementia (11): F3 F4 C3 C4 P3 P4 O1 O2 Fz Cz Pz. Parkinson's (10): F3 F4 C3 C4 P3 P4 O1 O2 Fz Cz.
+- Limit found after the scores: every band is a share of that wire's total from 0.5 to 45 Hz, so the five shares add up to about 1. Dropping gamma and beta without working out the shares again leaves their size in the slow bands. So the rows without gamma or beta do not show the signature is not only muscle. The row without edge wires does not have this problem, but gamma stays in on the other wires, and so do O1 and O2, near the neck.
 
 Plan 5 (my own count of how papers on these recordings tested) was stopped before any paper was labeled, because the dataset's authors had already published that count (item 9). See open-data/PLAN-5-paper-count.md and RESULT-5.md.

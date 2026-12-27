@@ -67,7 +67,7 @@ test("the not-only-muscle card matches scores-v7.json", () => {
   assert.equal(keys.length, 5);
   const drawn = [...list.find((c) => c.file.startsWith("15")).html.matchAll(/<rect width="([\d.]+)"[\s\S]*?>([\d.]+)%<\/text>/g)].map((m) => [+(+m[1]).toFixed(1), m[2]]);
   assert.deepEqual(drawn, keys.flatMap((k) => [dementia, parkinsons].map((s) => share(s[k]))).map((v) => [+(v * 10).toFixed(1), v]));
-  assert.ok(text("15").includes(`${share(dementia[keys[4]])}% Dementia data, 88 people.`) && text("15").includes(`${share(parkinsons[keys[4]])}% Parkinson’s data, 149 people.`));
+  assert.ok(text("15").includes(`${share(dementia[keys[2]])}% Dementia data, 88 people.`) && text("15").includes(`${share(parkinsons[keys[2]])}% Parkinson’s data, 149 people.`));
 });
 
 test("every other number on a card is a published number in SOURCES.md", () => {

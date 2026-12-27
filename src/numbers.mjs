@@ -24,8 +24,7 @@ export function numbers(scores, people, { v2, v3, v4, v6, v6counts, v7 }) {
   // Is it just muscle? (run 7) Every count there is [right, total].
   const without = (set) => {
     const { people: all, inner_wires: wires, ...runs } = v7[set];
-    const [right, total] = runs["4b_no_gamma_no_beta_no_edge"];
-    return { wires, rows: Object.values(runs).map(([r, t]) => ({ right: r, total: t, share: share({ right: r, total: t }) })), slow: share({ right, total }), times: Math.round((right / total) * all) };
+    return { wires, rows: Object.values(runs).map(([r, t]) => ({ right: r, total: t, share: share({ right: r, total: t }) })) };
   };
   const flips = (m) => ({ ...pair(m.shuffled_mean, m.by_person_mean), rounds: m.repeats });
   return {

@@ -183,7 +183,7 @@ ${liveBar("real-strict", strict, "rightway")}
 };
 
 // The rule in engine.js (`fits` and `leak`) and tool.js, in words.
-const RULE = "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.";
+const RULE = "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows it used come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.";
 const PIECES = "Each recording is cut into short pieces. Shuffling the pieces puts the same person on both sides of the test, so an AI can score well just by recognizing the person.";
 const OWN_MODEL = "It doesn’t run your model. It runs a simple model of its own on your numbers, two ways. If made-up coin-flip groups score high the usual way, a shuffled score on these numbers can’t be trusted, whatever model made it.";
 
@@ -217,12 +217,12 @@ const WITHOUT = [
   ["No gamma", "the fastest band"],
   ["No edge wires", "forehead, temples, near the jaw"],
   ["No gamma, no edge wires", ""],
-  ["Only the slow bands", "delta, theta and alpha, on the inner wires"],
+  ["Only the slow bands", "delta, theta and alpha, no edge wires"],
 ];
 const muscleChart = ({ named: set, muscle }) => `${chartKey}
 ${WITHOUT.map(([name, detail], i) => pairRow(set, name, detail, muscle.own.rows[i].share, muscle.second.rows[i].share)).join("\n")}`;
-const muscleWords = ({ named: { own, second }, muscle }) => `On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw, so I took out where muscle is strongest: the fast bands and the wires at the forehead, temples and near the jaw. With only the three slow bands on the inner wires, it still named the right person ${muscle.own.slow}% of the time out of ${own.people} and ${muscle.second.slow}% out of ${second.people}. That is ${muscle.own.times} and ${muscle.second.times} times better than guessing. So the signature gets weaker without those parts, but it is not only muscle.`;
-const MUSCLE_LIMIT = "This removes where muscle is strongest. It can’t prove what is brain and what is muscle.";
+const muscleWords = ({ named: { own, second }, muscle }) => `On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw. So I took out the wires where that is strong: the forehead, the temples and near the jaw. It still named the right person ${muscle.own.rows[2].share}% of the time out of ${own.people} and ${muscle.second.rows[2].share}% out of ${second.people}. Taking out the fast bands too gave ${muscle.own.rows[4].share}% and ${muscle.second.rows[4].share}%. That part is not a clean test: each band is a share of the whole signal, so the slow bands still show how much fast activity there was. So the signature gets weaker without those parts, and I can’t say yet how much of it is muscle.`;
+const MUSCLE_LIMIT = "Fast activity on the other wires can still be muscle, and the two wires at the back of the head, near the neck, stayed in. This can’t prove what is brain and what is muscle.";
 const SAME_VISIT = "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.";
 
 const modelsTable = ({ models }) => `<table class="models-table">
@@ -244,7 +244,7 @@ const named = (n) => {
 </div>
 <div class="grid bands">
 <div class="band-chart">
-<h3>Is it just muscle? Not only.</h3>
+<h3>Is it just muscle?</h3>
 <p>How often it named the right person with parts of the signal taken out.</p>
 ${muscleChart(n)}
 </div>
@@ -507,15 +507,17 @@ ${bandChart(n)}
 <caption>How often it named the right person, with parts taken out</caption>
 <thead><tr><th scope="col">Numbers used</th><th scope="col">Dementia, ${n.named.own.people} people (guessing ${n.named.own.guess}%)</th><th scope="col">Parkinson’s, ${n.named.second.people} people (guessing ${n.named.second.guess}%)</th></tr></thead>
 <tbody>
-${["Everything (test 6)", "Gamma removed", "Edge wires removed", "Gamma and edge wires removed", "Gamma, beta and edge wires removed (only the three slow bands on inner wires)"].map((name, i) => `<tr><td>${name}</td>${[n.muscle.own, n.muscle.second].map(({ rows }) => `<td><b>${rows[i].share}%</b><br>${rows[i].right} of ${rows[i].total}</td>`).join("")}</tr>`).join("\n")}
+${["Everything (test 6)", "Gamma removed", "Edge wires removed", "Gamma and edge wires removed", "Gamma, beta and edge wires removed (only the three slow bands on the other wires)"].map((name, i) => `<tr><td>${name}</td>${[n.muscle.own, n.muscle.second].map(({ rows }) => `<td><b>${rows[i].share}%</b><br>${rows[i].right} of ${rows[i].total}</td>`).join("")}</tr>`).join("\n")}
 </tbody></table></div>
 <ul>
 <li>Edge wires, taken out: Fp1, Fp2, F7, F8, T3, T4, T5 and T6. The second dataset calls the last four T7, T8, P7 and P8.</li>
-<li>Inner wires, dementia data (${n.muscle.own.wires.length}): ${n.muscle.own.wires.join(", ")}.</li>
-<li>Inner wires, Parkinson’s data (${n.muscle.second.wires.length}): ${n.muscle.second.wires.join(", ")}.</li>
+<li>Wires left in, dementia data (${n.muscle.own.wires.length}): ${n.muscle.own.wires.join(", ")}.</li>
+<li>Wires left in, Parkinson’s data (${n.muscle.second.wires.length}): ${n.muscle.second.wires.join(", ")}.</li>
 <li>The three slow bands are delta, theta and alpha.</li>
 </ul>
-<p>${MUSCLE_LIMIT} Fewer numbers can also make it harder to name anyone, so the drop is not a measure of how much was muscle.</p>
+<p>${MUSCLE_LIMIT}</p>
+<p>Plan 7 said a score far above guessing without the fast bands would mean the signature is not only muscle. I no longer say that. The five shares on each wire add up to about 100%, so what is missing from the slow bands is the fast part. A fair test has to work out the shares again without the fast bands.</p>
+<p>Fewer numbers can also make it harder to name anyone, so the drop is not a measure of how much was muscle.</p>
 <h3>Others have measured this too</h3>
 <p>A public project measured the same leak on these recordings in December 2026 with scripts and notebooks (${link(LINKS.others, "github.com/jgtux/eeg-dementia-leakage")}). What Nineteen Wires adds is a check anyone can run on their own numbers in a browser, the coin-flip test, and a second dataset.</p>
 

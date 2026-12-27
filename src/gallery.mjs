@@ -137,12 +137,12 @@ ${svg(1350, 440, Array.from({ length: n.sure.n + n.sure.silent }, (_, i) => {
     },
     {
       file: "15-not-only-muscle", bg: C.paper, ink: C.ink, screen: false,
-      caption: `With the fast bands and edge wires taken out, it still named the right person ${n.muscle.own.slow}% and ${n.muscle.second.slow}% of the time. Guessing: ${own.guess}% and ${second.guess}%.`,
-      html: `<div class="safe middle"><h1 class="h2">Is it just muscle? I took out where muscle is strongest. It still named people.</h1>
-<div class="two named">${[[own, n.muscle.own, C.own, "Dementia data"], [second, n.muscle.second, C.second, "Parkinson’s data"]].map(([set, cut, color, words]) => `<div><p class="big">${cut.slow}%</p><p class="body"><i style="background:${color}"></i>${words}, ${set.people} people. Guessing gets ${set.guess}%.</p></div>`).join("")}</div>
+      caption: `Without the wires near the forehead and jaw, it named the right person ${n.muscle.own.rows[2].share}% and ${n.muscle.second.rows[2].share}% of the time. Guessing: ${own.guess}% and ${second.guess}%.`,
+      html: `<div class="safe middle"><h1 class="h2">Is it just muscle? I took out the wires near the forehead and jaw. It still named people.</h1>
+<div class="two named">${[[own, n.muscle.own, C.own, "Dementia data"], [second, n.muscle.second, C.second, "Parkinson’s data"]].map(([set, cut, color, words]) => `<div><p class="big">${cut.rows[2].share}%</p><p class="body"><i style="background:${color}"></i>${words}, ${set.people} people. Guessing gets ${set.guess}%.</p></div>`).join("")}</div>
 <p class="number">How often it named the right person</p>
-<div class="bands cuts">${["Everything", "No gamma", "No edge wires", "Neither of those", "Slow bands, inner wires"].map((name, i) => `<p>${name}</p><div>${[[n.muscle.own, C.own], [n.muscle.second, C.second]].map(([cut, color]) => svg(800, 38, `<rect width="${cut.rows[i].share * 10}" height="34" rx="4" fill="${color}"/><text x="${cut.rows[i].share * 10 + 14}" y="30" fill="${C.ink}" font-size="36" font-weight="700">${cut.rows[i].share}%</text>`, "display:block")).join("")}</div>`).join("")}</div>
-<p class="note">Same visit. It can’t prove what is brain and what is muscle.</p></div>`,
+<div class="bands cuts">${["Everything", "No gamma", "No edge wires", "Neither of those", "Only the slow bands"].map((name, i) => `<p>${name}</p><div>${[[n.muscle.own, C.own], [n.muscle.second, C.second]].map(([cut, color]) => svg(800, 38, `<rect width="${cut.rows[i].share * 10}" height="34" rx="4" fill="${color}"/><text x="${cut.rows[i].share * 10 + 14}" y="30" fill="${C.ink}" font-size="36" font-weight="700">${cut.rows[i].share}%</text>`, "display:block")).join("")}</div>`).join("")}</div>
+<p class="note">Same visit. The slow bands still hint at the fast ones, so I can’t say how much is muscle.</p></div>`,
     },
   ];
 }

@@ -150,21 +150,24 @@ test("who is this: every number is from the counts in scores-v6-counts.json, on 
   for (const page of ["dist/how/index.html", "SOURCES.md"]) has(read(page), "https://arxiv.org/abs/2001.09424");
 });
 
-test("not only muscle: the chart, the table and the words match scores-v7.json", () => {
+test("is it just muscle: the chart, the table and the words match scores-v7.json", () => {
   assert.deepEqual(cuts.map((r) => r.map(share)), [["34.7", "64.3"], ["28.8", "54.1"], ["23.9", "58.4"], ["18.2", "47.1"], ["15.8", "43.7"]]);
   assert.deepEqual(cuts[0].map((c) => [c.right, c.total]), [v6counts.A_dementia.all, v6counts.A_parkinsons.all].map((c) => [c.right, c.total]), "row 1 is run 6 again");
   const bars = drawnBars("dist/index.html");
   assert.deepEqual(bars.map((b) => [b[0], b[2]]), cuts.flatMap(([a, b]) => [["own", share(a)], ["second", share(b)]]));
   for (const [, width, value] of bars) assert.ok(Math.abs(width - value / 0.8) < 0.01, `bar for ${value}%`);
-  const [own, second] = cuts[4];
-  const times = [[own, 88], [second, 149]].map(([c, people]) => Math.round((c.right / c.total) * people));
-  const words = `it still named the right person ${share(own)}% of the time out of 88 and ${share(second)}% out of 149. That is ${times[0]} and ${times[1]} times better than guessing. So the signature gets weaker without those parts, but it is not only muscle.`;
+  const [edge, slow] = [cuts[2], cuts[4]].map((r) => r.map((c) => `${share(c)}%`));
+  const words = `It still named the right person ${edge[0]} of the time out of 88 and ${edge[1]} out of 149. Taking out the fast bands too gave ${slow[0]} and ${slow[1]}. That part is not a clean test: each band is a share of the whole signal, so the slow bands still show how much fast activity there was. So the signature gets weaker without those parts, and I can’t say yet how much of it is muscle.`;
   for (const page of [home, how, read("README.md").replaceAll("'", "’")]) {
     has(page, words);
-    has(page, "This removes where muscle is strongest. It can’t prove what is brain and what is muscle.");
+    has(page, "This can’t prove what is brain and what is muscle.");
     has(page, "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.");
   }
   for (const page of [home, how, check, read("README.md"), read("SOURCES.md")]) assert.doesNotMatch(page, /I didn[’']t test that/);
+  // Each band is a share of its wire's total, so dropping columns leaves the fast part in: nothing may say otherwise.
+  const line = read("data/sample-second-dataset.csv").split("\n")[1].split(",").slice(2, 7).map(Number);
+  assert.ok(Math.abs(line.reduce((a, b) => a + b) - 1) < 0.01);
+  for (const page of [home, read("README.md"), read("docs/gallery/CAPTIONS.md").replaceAll(/`[^`]*`/g, "")]) assert.doesNotMatch(page, /not only muscle/i);
   for (const r of cuts) {
     has(how, r.map((c) => `${share(c)}% ${c.right} of ${c.total}`).join(" "));
     for (const f of ["README.md", "SOURCES.md"]) has(read(f), `| ${r.map((c) => `${share(c)}% (${c.right} of ${c.total})`).join(" | ")} |`);
@@ -189,7 +192,7 @@ test("the verdict rule in words has the same limits as the code", () => {
   const engine = read("src/js/engine.js");
   has(engine, "fits: mixed / n >= 0.5 && !inBoth");
   has(engine, "leak: mean.shuffled >= 0.6");
-  has(check, "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.");
+  has(check, "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows it used come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.");
 });
 
 test("the counts file agrees with scores-v6.json, and the old double-rounded numbers are gone", () => {
