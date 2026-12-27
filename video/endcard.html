@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>End card</title>
+<style>
+@font-face { font-family: "Display"; src: url("/node_modules/@fontsource-variable/radio-canada-big/files/radio-canada-big-latin-wght-normal.woff2"); font-weight: 400 700; }
+@font-face { font-family: "Text"; src: url("/node_modules/@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: linear-gradient(#0e3129 40%, #0a241e); color: #f3efdf; font: 500 46px/1.3 "Text"; }
+main { position: absolute; left: 240px; top: 130px; width: 1440px; }
+h1 { font: 700 150px/1 "Display"; letter-spacing: -0.035em; }
+h2 { font: 700 70px/1.1 "Display"; letter-spacing: -0.02em; color: #f5c542; margin-top: 26px; }
+.url { font: 700 56px/1.1 "Display"; margin-top: 44px; letter-spacing: -0.01em; }
+.not { margin-top: 22px; color: #c5d3c8; }
+canvas { position: absolute; left: 0; bottom: 40px; width: 1920px; height: 430px; }
+</style>
+<main><h1>Nineteen Wires</h1><h2>A trust test for brain-wave AI.</h2><p class="url">nineteen-wires.vercel.app</p><p class="not">Research demo, not a diagnosis.</p></main>
+<canvas></canvas>
+<script type="module">
+import { decodeClip } from "/src/js/eeg.js";
+import { Trace } from "/src/js/trace.js";
+const clip = decodeClip(await (await fetch("/data/clips/sub-085.bin")).arrayBuffer());
+const trace = new Trace(document.querySelector("canvas"), { head: true, color: "#f5c542", wire: "#7fa496" });
+await Promise.all(["700 90px Display", "500 40px Text"].map((f) => document.fonts.load(f)));
+window.play = () => trace.show(clip);
+window.ready = true;
+</script></html>

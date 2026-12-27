@@ -1,0 +1,3 @@
+# Raw footage and big video files stay on this Mac (copies in _coord/out/neuroai/).
+footage/
+*.mp4

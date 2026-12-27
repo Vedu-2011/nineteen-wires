@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:04,500
+This man is 64, and these are his real brain waves.
+
+2
+00:00:04,500 --> 00:00:08,500
+My AI is 99.9% sure he has Alzheimer's.
+
+3
+00:00:08,500 --> 00:00:12,600
+He doesn't. He has a different disease.
+
+4
+00:00:12,600 --> 00:00:16,200
+So when is a brain-wave AI's score real?
+
+5
+00:00:16,200 --> 00:00:20,000
+I gave every person a group by coin flip.
+
+6
+00:00:20,000 --> 00:00:22,600
+There is nothing to learn.
+
+7
+00:00:22,600 --> 00:00:30,200
+Tested the usual way, the AI still scores about 70%.
+
+8
+00:00:30,200 --> 00:00:33,800
+It recognizes the person, not the disease.
+
+9
+00:00:33,800 --> 00:00:38,200
+On a second public dataset, coin flips scored 91%.
+
+10
+00:00:38,200 --> 00:00:42,200
+With people kept apart, 50%.
+
+11
+00:00:42,200 --> 00:00:48,800
+Nineteen Wires runs this check on your own numbers, in your browser.
+
+12
+00:00:48,800 --> 00:00:54,200
+Nothing is uploaded.
+
+13
+00:00:54,200 --> 00:01:04,700
+I tested my own AI the strict way too, on 88 real people.
+
+14
+00:01:04,700 --> 00:01:07,900
+It got 48 of 65.
+
+15
+00:01:07,900 --> 00:01:11,100
+One simple number got 47.
+
+16
+00:01:11,100 --> 00:01:16,300
+And it could not tell Alzheimer's from frontotemporal dementia.
+
+17
+00:01:16,300 --> 00:01:19,300
+I'm showing all of it.
+
+18
+00:01:19,300 --> 00:01:26,800
+Nineteen Wires. A trust test for brain-wave AI. Research demo, not a diagnosis.

@@ -1,0 +1,30 @@
+{
+  "note": "seconds = how long each scene stays on screen. at = when each caption line starts, counted from the start of its scene. Change a number, then run: node video/cut.mjs",
+  "scenes": [
+    { "name": "man", "seconds": 12.6, "captions": [
+      { "at": 0, "text": "This man is 64, and these are his real brain waves." },
+      { "at": 4.5, "text": "My AI is 99.9% sure he has Alzheimer's." },
+      { "at": 8.5, "text": "He doesn't. He has a different disease." } ] },
+    { "name": "coins", "seconds": 17.6, "captions": [
+      { "at": 0, "text": "So when is a brain-wave AI's score real?" },
+      { "at": 3.6, "text": "I gave every person a group by coin flip." },
+      { "at": 7.4, "text": "There is nothing to learn." },
+      { "at": 10, "text": "Tested the usual way, the AI still scores about 70%." } ] },
+    { "name": "two", "seconds": 12, "captions": [
+      { "at": 0, "text": "It recognizes the person, not the disease." },
+      { "at": 3.6, "text": "On a second public dataset, coin flips scored 91%." },
+      { "at": 8, "text": "With people kept apart, 50%." } ] },
+    { "name": "check", "seconds": 12, "captions": [
+      { "at": 0, "text": "Nineteen Wires runs this check on your own numbers, in your browser." },
+      { "at": 6.6, "text": "Nothing is uploaded." } ] },
+    { "name": "people", "seconds": 10.5, "captions": [
+      { "at": 0, "text": "I tested my own AI the strict way too, on 88 real people." } ] },
+    { "name": "score", "seconds": 14.6, "captions": [
+      { "at": 0, "text": "It got 48 of 65." },
+      { "at": 3.2, "text": "One simple number got 47." },
+      { "at": 6.4, "text": "And it could not tell Alzheimer's from frontotemporal dementia." },
+      { "at": 11.6, "text": "I'm showing all of it." } ] },
+    { "name": "end", "seconds": 7.5, "captions": [
+      { "at": 0, "text": "Nineteen Wires. A trust test for brain-wave AI. Research demo, not a diagnosis.", "onCard": true } ] }
+  ]
+}

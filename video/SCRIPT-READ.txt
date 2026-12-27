@@ -1,0 +1,40 @@
+NINETEEN WIRES: LINES TO READ ALOUD
+
+Read each number as one line. Pause a little at the end of each sentence.
+Easiest way: record 7 short files, one per number. Each file starts when its scene starts.
+
+1.  (12 seconds or less. Starts at 0:00)
+    This man is 64, and these are his real brain waves.
+    My AI is 99.9% sure he has Alzheimer's.
+    He doesn't. He has a different disease.
+
+2.  (17 seconds or less. Starts at 0:12.6)
+    So when is a brain-wave AI's score real?
+    I gave every person a group by coin flip. There is nothing to learn.
+    Tested the usual way, the AI still scores about 70%.
+
+3.  (11 seconds or less. Starts at 0:30.2)
+    It recognizes the person, not the disease.
+    On a second public dataset, coin flips scored 91%.
+    With people kept apart, 50%.
+
+4.  (11 seconds or less. Starts at 0:42.2)
+    Nineteen Wires runs this check on your own numbers, in your browser.
+    Nothing is uploaded.
+
+5.  (10 seconds or less. Starts at 0:54.2)
+    I tested my own AI the strict way too, on 88 real people.
+
+6.  (14 seconds or less. Starts at 1:04.7)
+    It got 48 of 65. One simple number got 47.
+    And it could not tell Alzheimer's from frontotemporal dementia.
+    I'm showing all of it.
+
+7.  (7 seconds or less. Starts at 1:19.3)
+    Nineteen Wires. A trust test for brain-wave AI.
+    Research demo, not a diagnosis.
+
+THEN RUN THIS
+    bash video/add-voice.sh 1.m4a 2.m4a 3.m4a 4.m4a 5.m4a 6.m4a 7.m4a
+It makes video/nineteen-wires-demo-voice.mp4 and tells you if a line runs too long.
+One long recording works too, but then your timing has to match the starts above.
