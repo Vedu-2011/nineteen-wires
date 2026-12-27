@@ -25,6 +25,12 @@ From data/scores.json. This was the first and only scoring. The plan was committ
 6. Slowing in Alzheimer's is textbook: EEG in Alzheimer's shows "an increase of widespread delta and theta activity as well as a reduction in posterior alpha and beta activity." Tsolaki and others, Electroencephalogram and Alzheimer's Disease: Clinical and Research Approaches, International Journal of Alzheimer's Disease, 2014. https://doi.org/10.1155/2014/349249
 7. That same review says the EEG is "usually normal" in frontotemporal dementia, so I do not claim that the disease slows brain waves in general. What I measured in this data: the theta/alpha number (whole recording, middle person of each group) was 1.40 for healthy, 2.91 for Alzheimer's and 2.30 for frontotemporal dementia; 21 of the 23 frontotemporal people were above the healthy group's middle value. In these recordings, the people with frontotemporal dementia had slower rhythms too, so the AI put most of them on the Alzheimer's side.
 8. Ages in the data: healthy 57 to 78, Alzheimer's 49 to 79, frontotemporal 44 to 78.
+9. The same mistake on these exact recordings: Miltiadous A and others, "The AHEPA EEG benchmark: setting the standard for machine learning in dementia diagnosis, a scoping review", Cognitive Neurodynamics, 2026. https://doi.org/10.1007/s11571-026-10464-w (free copy: https://pmc.ncbi.nlm.nih.gov/articles/PMC13184051/). AHEPA is the hospital the ds004504 recordings come from, and the review is by the people who published the dataset.
+   - "Forty-six studies were reviewed" (46 papers), in three groups: "12 studies were categorized as validity 1, 12 studies as validity 2, and 22 studies categorized as validity 3".
+   - A paper is in the top group "only if all of the criteria are satisfied". The first one is that "no data from the same participant appears in both sets" (training and testing).
+   - The weakest group "often exhibited methodological issues such as data leakage".
+   - Alzheimer's vs healthy: "mean accuracy decreased from 90.81% overall to 82.11% in Validity-1 studies" (shown on the site as 90.8% and 82.1%). The averages cover the papers that reported this score: the review's Table 3 lists 40.
+   - I do not say how many of the 46 mixed pieces of the same person, or that any paper is wrong.
 
 # More of my numbers (second and third runs, each with its plan committed before its scores; open-data/PLAN-2.md, PLAN-3.md, scores-v2.json, scores-v3.json)
 

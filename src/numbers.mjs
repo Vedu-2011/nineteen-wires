@@ -53,4 +53,6 @@ export const LINKS = {
   openneuro: "https://openneuro.org/datasets/ds004504",
   second: "https://doi.org/10.18112/openneuro.ds004584.v1.0.0",
   review: "https://doi.org/10.1007/s11571-026-10464-w",
+  reviewFree: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13184051/",
+  others: "https://github.com/jgtux/eeg-dementia-leakage",
 };

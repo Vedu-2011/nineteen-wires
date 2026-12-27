@@ -146,6 +146,23 @@ test("outside facts match SOURCES.md, with their links", () => {
   }
 });
 
+test("the 2026 review of papers on these recordings, on three pages, with its links", () => {
+  const doi = 'href="https://doi.org/10.1007/s11571-026-10464-w"';
+  const sources = read("SOURCES.md");
+  const readme = read("README.md").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/'/g, "’");
+  const { pos_called_pos, neg_called_neg } = scores.A_vs_C.confusion;
+  const block = `It is still happening on these exact recordings. In 2026 the people who published them reviewed 46 papers built on them. Only 12 passed all of their checks. The average reported Alzheimer’s score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got ${((pos_called_pos + neg_called_neg) / scores.A_vs_C.n * 100).toFixed(1)}%.`;
+  for (const words of ["46 papers", "90.8%", "82.1%", block]) has(home, words);
+  has(readme, block);
+  has(check, "On the recordings this site uses, a 2026 review found only 12 of 46 papers passed all of its checks.");
+  assert.ok(!home.includes("a 2026 review found"), "that line is only on /check/");
+  has(how, "Others have measured this too A public project measured the same leak on these recordings in December 2026 with scripts and notebooks ( github.com/jgtux/eeg-dementia-leakage ).");
+  assert.match(read("dist/index.html"), /<a href="https:\/\/doi\.org\/10\.1007\/s11571-026-10464-w"[^>]*>reviewed 46 papers<\/a>/);
+  for (const page of ["dist/index.html", "dist/check/index.html", "dist/how/index.html"]) assert.ok(read(page).includes(doi), page);
+  for (const url of ["https://pmc.ncbi.nlm.nih.gov/articles/PMC13184051/", "https://github.com/jgtux/eeg-dementia-leakage"]) assert.ok(read("dist/how/index.html").includes(`href="${url}"`), url);
+  for (const fact of ["90.81%", "82.11%", "12 studies were categorized as validity 1", "often exhibited methodological issues such as data leakage", "PMC13184051"]) assert.ok(sources.includes(fact), fact);
+});
+
 test("wording rules on every page", () => {
   for (const page of ["dist/index.html", "dist/check/index.html", "dist/how/index.html", "dist/privacy/index.html", "dist/404.html"]) {
     const words = text(page);

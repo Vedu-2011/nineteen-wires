@@ -114,7 +114,7 @@ const checker = (n, bytes, alone) => {
 <div class="wrap">
 <div class="grid heading">
 <${h} id="check-title">Check your own numbers</${h}>
-<div class="intro"><p>${PIECES}</p><p>${OWN_MODEL}</p></div>
+<div class="intro"><p>${PIECES}</p><p>${OWN_MODEL}</p>${alone ? `<p>On the recordings this site uses, ${link(LINKS.review, "a 2026 review")} found only 12 of 46 papers passed all of its checks.</p>` : ""}</div>
 </div>
 <div class="grid tool">
 <div class="tool-in">
@@ -237,7 +237,8 @@ ${bar(strict, "rightway", n.coins.second.strict)}
 <div class="grid sets real-labels">
 <div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
 <p>Alzheimer’s or healthy, ${n.leak.windows} single pieces of recording, 4 seconds each. The bars are for logistic regression. Nearest neighbor got ${n.near.usual}% and ${n.near.strict}%.</p>
-<p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p></div>
+<p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p>
+<p>It is still happening on these exact recordings. In 2026 the people who published them ${link(LINKS.review, "reviewed 46 papers")} built on them. Only 12 passed all of their checks. The average reported Alzheimer’s score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got ${n.accuracy.whole}%.</p></div>
 <div class="set">
 ${bar("Usual test, same person in training and test:", "wrongway", n.leak.mixed)}
 ${bar("Strict test, people kept apart:", "rightway", n.leak.apart)}
@@ -364,7 +365,7 @@ export function how(n, assets, model) {
 
 <h2>The people</h2>
 <p>My own AI learned from one hospital, ${n.people} people, 95 numbers each. The recordings come from ${n.people} people at AHEPA General University Hospital of Thessaloniki in Greece: ${n.groups.alzheimers} with Alzheimer’s disease, ${n.groups.ftd} with frontotemporal dementia, and ${n.groups.healthy} healthy people. They are ${n.ageMin} to ${n.ageMax} years old. Each person sat with their eyes closed and wore 19 small wires on the scalp.</p>
-<p>The hospital’s team published the recordings for anyone to use: ${link(LINKS.data, "Miltiadous and others, “A Dataset of Scalp EEG Recordings of Alzheimer’s Disease, Frontotemporal Dementia and Healthy Subjects from Routine EEG”, Data, 2023")}. The files are ${link(LINKS.openneuro, "ds004504 on OpenNeuro")}, version 1.0.9. I used their cleaned recordings. They have also written ${link(LINKS.review, "a review of papers that use this data")}.</p>
+<p>The hospital’s team published the recordings for anyone to use: ${link(LINKS.data, "Miltiadous and others, “A Dataset of Scalp EEG Recordings of Alzheimer’s Disease, Frontotemporal Dementia and Healthy Subjects from Routine EEG”, Data, 2023")}. The files are ${link(LINKS.openneuro, "ds004504 on OpenNeuro")}, version 1.0.9. I used their cleaned recordings. They have also reviewed 46 papers that use this data: ${link(LINKS.review, "Miltiadous and others, “The AHEPA EEG benchmark: setting the standard for machine learning in dementia diagnosis, a scoping review”, Cognitive Neurodynamics, 2026")} (${link(LINKS.reviewFree, "free copy")}).</p>
 <h3>The second dataset</h3>
 <p>I also ran the checker on “Rest eyes open”, by Arun Singh, Rachel Cole, Arturo Espinoza, Jim Cavanagh and Nandakumar Narayanan: ${link(LINKS.second, "ds004584 on OpenNeuro, version 1.0.0, doi:10.18112/openneuro.ds004584.v1.0.0")}, free for anyone to use (CC0). It has ${n.second.people} people: ${n.second.sick} with Parkinson’s disease and ${n.second.people - n.second.sick} without. I used the raw recordings with no cleaning, 30 pieces per person, ${n.second.rows} rows in all. These people had their eyes open. In the dementia data, eyes were closed. One of the 19 wires (Pz) is not in this dataset, so each row has 90 numbers.</p>
 
@@ -398,6 +399,8 @@ export function how(n, assets, model) {
 <p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3 and 4 were rough guesses and run a few minutes late. Go by the saved ones.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 <p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
+<h3>Others have measured this too</h3>
+<p>A public project measured the same leak on these recordings in December 2026 with scripts and notebooks (${link(LINKS.others, "github.com/jgtux/eeg-dementia-leakage")}). What Nineteen Wires adds is a check anyone can run on their own numbers in a browser, the coin-flip test, and a second dataset.</p>
 
 <h2>Why it gets fooled</h2>
 <p>Slower brain waves are a ${link(LINKS.slowing, "known sign of Alzheimer’s")}. In these recordings, the people with frontotemporal dementia had slower waves too. The middle person’s slow-wave number was ${n.middle.healthy} in the healthy group, ${n.middle.alzheimers} with Alzheimer’s and ${n.middle.ftd} with frontotemporal dementia. That is only what I measured here. The same review says this test usually looks normal in frontotemporal dementia.</p>
