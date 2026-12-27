@@ -465,6 +465,7 @@ export function how(n, assets, model) {
 ${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</td><td>${n.named.second.band[id]}%</td></tr>`).join("\n")}
 </tbody></table></div>
 <p>By group on the dementia data, with all five speeds: ${n.named.group.alzheimers}% for pieces from people with Alzheimer’s, ${n.named.group.frontotemporal}% with frontotemporal dementia and ${n.named.group.healthy}% for healthy people. I also ran it on one part of the head at a time. Those parts have different numbers of wires, so I don’t rank them. They are in <a href="/open-data/scores-v6.json">the raw scores</a>.</p>
+<p>The exact file for this test is <a href="/open-data/scores-v6-counts.json">the count of right answers</a>. The shares of right answers above are worked out from it. The raw scores file has the same results, already rounded.</p>
 <p>On the scalp, fast activity also picks up muscle tension in the head and jaw (${link(LINKS.muscle, "Muthukumaraswamy, Frontiers in Human Neuroscience, 2013")}), so part of this signature may be muscle and not brain. I didn’t test that. An earlier study of 109 people also found the fast bands identified people better than the slow ones (${link(LINKS.earlier, "Demuru and Fraschini, 2020")}).</p>
 <p>Both halves come from the same visit. This shows a person can be recognized within one recording, not across days. These are anonymous public recordings, so the AI only matches a piece to one of the people in the same file.</p>
 <h3>Others have measured this too</h3>
@@ -503,7 +504,7 @@ ${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</t
 <li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a> and <a href="/open-data/score6.py">test 6</a></li>
 <li><a href="/open-data/tool_ref.py">The two tests and the coin flips in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
-<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a> and <a href="/open-data/scores-v6.json">test 6</a></li>
+<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a> and <a href="/open-data/scores-v6.json">test 6</a>, with its <a href="/open-data/scores-v6-counts.json">exact counts</a></li>
 <li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>
 <li>The answers the checker must give: <a href="/data/sample-reference.json">real windows</a>, <a href="/data/sample-second-dataset-reference.json">second dataset</a> and <a href="/data/sample-no-leak-reference.json">made-up file</a></li>
 <li><a href="/data/people.json">The ${n.people} people</a>, <a href="/data/scores.json">the scores</a> and <a href="/data/model.json">the model’s weights</a></li>

@@ -1,0 +1,27 @@
+{
+ "A_dementia": {
+  "all": { "right": 2418, "total": 6970 },
+  "all_by_group": {
+   "alzheimers": { "right": 885, "total": 2906 },
+   "frontotemporal": { "right": 713, "total": 1657 },
+   "healthy": { "right": 820, "total": 2407 }
+  },
+  "band": {
+   "delta": { "right": 1618, "total": 6970 },
+   "theta": { "right": 505, "total": 6970 },
+   "alpha": { "right": 1317, "total": 6970 },
+   "beta": { "right": 1638, "total": 6970 },
+   "gamma": { "right": 2513, "total": 6970 }
+  }
+ },
+ "A_parkinsons": {
+  "all": { "right": 1149, "total": 1788 },
+  "band": {
+   "delta": { "right": 548, "total": 1788 },
+   "theta": { "right": 375, "total": 1788 },
+   "alpha": { "right": 447, "total": 1788 },
+   "beta": { "right": 662, "total": 1788 },
+   "gamma": { "right": 1109, "total": 1788 }
+  }
+ }
+}

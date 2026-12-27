@@ -37,7 +37,7 @@ Three kinds of AI on the coin-flip groups. Guessing gets about 50%.
 | Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
 | Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
 
-The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.3% on the dementia data. On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so part of this signature may be muscle and not brain. I didn't test that. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
+The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.2% on the dementia data. On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so part of this signature may be muscle and not brain. I didn't test that. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
 
 Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer's-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got 73.8%.
 

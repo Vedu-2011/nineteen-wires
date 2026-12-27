@@ -1,6 +1,6 @@
-// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4 and v6.json.
+// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4, v6 and v6-counts.json.
 // The few outside numbers come from SOURCES.md, with their links.
-export function numbers(scores, people, { v2, v3, v4, v6 }) {
+export function numbers(scores, people, { v2, v3, v4, v6, v6counts }) {
   const a = scores.A_vs_C;
   const f = scores.A_vs_F;
   const right = a.confusion.pos_called_pos + a.confusion.neg_called_neg;
@@ -17,7 +17,10 @@ export function numbers(scores, people, { v2, v3, v4, v6 }) {
   const range = (m, key) => [p1(m[`${key}_min`]), p1(m[`${key}_max`])];
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const calls = (g) => Object.fromEntries(["alzheimers", "cant_tell", "healthy"].map((c) => [c, inGroup(g).filter((p) => p.call === c).length]));
-  const named = (m) => ({ people: m.people, guess: p1(m.chance), all: p1(m.all.right), band: Object.fromEntries(Object.entries(m.band).map(([b, v]) => [b, p1(v.right)])) });
+  // Who is this? comes from the raw counts. The shares in scores-v6.json are already rounded, and rounding twice moved two of them.
+  const share = (c) => p1(c.right / c.total);
+  const shares = (counts) => Object.fromEntries(Object.entries(counts).map(([key, c]) => [key, share(c)]));
+  const named = (set) => ({ people: v6[set].people, guess: p1(v6[set].chance), all: share(v6counts[set].all), band: shares(v6counts[set].band) });
   const flips = (m) => ({ ...pair(m.shuffled_mean, m.by_person_mean), rounds: m.repeats });
   return {
     people: people.length,
@@ -38,7 +41,7 @@ export function numbers(scores, people, { v2, v3, v4, v6 }) {
       second: { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length, people: v4.people, whole: pct(v4.coin_flip_mean.shuffled) },
     },
     // From one 4-second piece, was the right person named? (run 6)
-    named: { own: named(v6.A_dementia), second: named(v6.A_parkinsons), group: Object.fromEntries(Object.entries(v6.A_dementia.all_by_group).map(([g, v]) => [g, p1(v.right ?? v)])) },
+    named: { own: named("A_dementia"), second: named("A_parkinsons"), group: shares(v6counts.A_dementia.all_by_group) },
     // Three kinds of AI on the same coin flips: [name, dementia data, Parkinson's data]
     models: [
       ["Nearest neighbor", "the one in the check", { ...pair(near.shuffled_mean, near.by_person_mean), rounds: v3.repeats }, { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length }],

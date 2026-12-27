@@ -11,7 +11,8 @@ const root = join(import.meta.dirname, "../..");
 const json = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const people = json("data/people.json").people;
 const [v2, v3, v4, v6] = [2, 3, 4, 6].map((v) => json(`open-data/scores-v${v}.json`));
-const n = numbers(json("data/scores.json"), people, { v2, v3, v4, v6 });
+const v6counts = json("open-data/scores-v6-counts.json");
+const n = numbers(json("data/scores.json"), people, { v2, v3, v4, v6, v6counts });
 const list = cards(n);
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const text = (start) => { const c = list.find((x) => x.file.startsWith(start)); return `${words(c.html)} | ${c.caption}`; };
@@ -48,9 +49,11 @@ test("the coin-flip card and the front-against-back card match the later runs", 
 test("the who-is-this card and the three-models card match the score files", () => {
   const one = (x) => (Math.round(x * 1e4) / 100 + 1e-9).toFixed(1);
   const { A_dementia: own, A_parkinsons: second } = v6;
-  assert.match(text("13"), new RegExp(`${one(own.all.right)}% Dementia data, ${own.people} people\\. Guessing gets ${one(own.chance)}%\\. ${one(second.all.right)}% Parkinson’s data, ${second.people} people\\. Guessing gets ${one(second.chance)}%\\.`));
+  const { A_dementia: ownCounts, A_parkinsons: secondCounts } = v6counts;
+  const share = ({ right, total }) => (Math.round((right / total) * 1000) / 10).toFixed(1);
+  assert.match(text("13"), new RegExp(`${share(ownCounts.all)}% Dementia data, ${own.people} people\\. Guessing gets ${one(own.chance)}%\\. ${share(secondCounts.all)}% Parkinson’s data, ${second.people} people\\. Guessing gets ${one(second.chance)}%\\.`));
   const drawn = [...list.find((c) => c.file.startsWith("13")).html.matchAll(/<rect width="([\d.]+)"[\s\S]*?>([\d.]+)%<\/text>/g)].map((m) => [+(+m[1]).toFixed(1), m[2]]);
-  assert.deepEqual(drawn, Object.keys(own.band).flatMap((b) => [own, second].map((s) => one(s.band[b].right))).map((v) => [+(v * 14).toFixed(1), v]));
+  assert.deepEqual(drawn, Object.keys(own.band).flatMap((b) => [ownCounts, secondCounts].map((s) => share(s.band[b]))).map((v) => [+(v * 14).toFixed(1), v]));
   const cell = (usual, strict) => `${one(usual)}% Kept apart: ${one(strict)}%`;
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const mean = (m) => cell(m.shuffled_mean, m.by_person_mean);

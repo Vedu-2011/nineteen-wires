@@ -67,14 +67,15 @@ Name the person from one 4-second piece. Nearest neighbor, the same numbers as b
 | Numbers used | Dementia, 88 people (guessing 1.1%) | Parkinson's, 149 people (guessing 0.7%) |
 |---|---|---|
 | All bands | 34.7% | 64.3% |
-| Delta | 23.2% | 30.7% |
-| Theta | 7.3% | 21.0% |
+| Delta | 23.2% | 30.6% |
+| Theta | 7.2% | 21.0% |
 | Alpha | 18.9% | 25.0% |
 | Beta | 23.5% | 37.0% |
 | Gamma | 36.1% | 62.0% |
 
 - By group on the dementia data, all bands: Alzheimer's 30.5%, frontotemporal 43.0%, healthy 34.1%.
 - Parts of the head have different numbers of wires, so they are not ranked or charted. They are only in scores-v6.json.
+- These percentages are worked out from the raw counts in scores-v6-counts.json (right out of total). The shares in scores-v6.json are already rounded to 4 decimals.
 - Both halves come from the same visit. This shows a person can be recognized within one recording, not across days. It is recognition among the people in one file of anonymous public recordings, nothing more.
 
 Coin-flip groups, usual test / strict test:
