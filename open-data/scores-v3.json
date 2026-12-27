@@ -1,0 +1,28 @@
+{
+ "coin_flip": {
+  "nearest_neighbor": {
+   "shuffled_mean": 0.733,
+   "shuffled_min": 0.721,
+   "shuffled_max": 0.746,
+   "by_person_mean": 0.501,
+   "by_person_min": 0.472,
+   "by_person_max": 0.524
+  },
+  "logistic": {
+   "shuffled_mean": 0.683,
+   "shuffled_min": 0.668,
+   "shuffled_max": 0.71,
+   "by_person_mean": 0.509,
+   "by_person_min": 0.472,
+   "by_person_max": 0.542
+  }
+ },
+ "windows": 17419,
+ "people": 88,
+ "repeats": 20,
+ "real_labels_nearest_neighbor": {
+  "windows": 13282,
+  "shuffled": 0.81,
+  "by_person": 0.622
+ }
+}

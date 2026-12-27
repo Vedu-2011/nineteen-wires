@@ -1,0 +1,44 @@
+{
+ "rows": 4470,
+ "people": 149,
+ "features": 90,
+ "labels": [
+  "control",
+  "parkinsons"
+ ],
+ "real": {
+  "shuffled": 0.9324,
+  "by_person": 0.638
+ },
+ "coin_flip": [
+  {
+   "repeat": 0,
+   "shuffled": 0.904,
+   "by_person": 0.4821
+  },
+  {
+   "repeat": 1,
+   "shuffled": 0.9103,
+   "by_person": 0.5025
+  },
+  {
+   "repeat": 2,
+   "shuffled": 0.9056,
+   "by_person": 0.5107
+  },
+  {
+   "repeat": 3,
+   "shuffled": 0.9083,
+   "by_person": 0.4819
+  },
+  {
+   "repeat": 4,
+   "shuffled": 0.9043,
+   "by_person": 0.506
+  }
+ ],
+ "coin_flip_mean": {
+  "shuffled": 0.9065,
+  "by_person": 0.4966
+ }
+}

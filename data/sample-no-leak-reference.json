@@ -1,0 +1,44 @@
+{
+ "rows": 1200,
+ "people": 60,
+ "features": 10,
+ "labels": [
+  "a",
+  "b"
+ ],
+ "real": {
+  "shuffled": 0.5917,
+  "by_person": 0.5575
+ },
+ "coin_flip": [
+  {
+   "repeat": 0,
+   "shuffled": 0.4483,
+   "by_person": 0.4492
+  },
+  {
+   "repeat": 1,
+   "shuffled": 0.5083,
+   "by_person": 0.47
+  },
+  {
+   "repeat": 2,
+   "shuffled": 0.4658,
+   "by_person": 0.4475
+  },
+  {
+   "repeat": 3,
+   "shuffled": 0.4825,
+   "by_person": 0.4433
+  },
+  {
+   "repeat": 4,
+   "shuffled": 0.4717,
+   "by_person": 0.4467
+  }
+ ],
+ "coin_flip_mean": {
+  "shuffled": 0.4753,
+  "by_person": 0.4513
+ }
+}

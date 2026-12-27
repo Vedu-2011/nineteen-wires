@@ -1,0 +1,44 @@
+{
+ "rows": 1950,
+ "people": 65,
+ "features": 95,
+ "labels": [
+  "alzheimers",
+  "healthy"
+ ],
+ "real": {
+  "shuffled": 0.7415,
+  "by_person": 0.6133
+ },
+ "coin_flip": [
+  {
+   "repeat": 0,
+   "shuffled": 0.6626,
+   "by_person": 0.4759
+  },
+  {
+   "repeat": 1,
+   "shuffled": 0.6395,
+   "by_person": 0.4231
+  },
+  {
+   "repeat": 2,
+   "shuffled": 0.6774,
+   "by_person": 0.5118
+  },
+  {
+   "repeat": 3,
+   "shuffled": 0.6656,
+   "by_person": 0.4482
+  },
+  {
+   "repeat": 4,
+   "shuffled": 0.6549,
+   "by_person": 0.4846
+  }
+ ],
+ "coin_flip_mean": {
+  "shuffled": 0.66,
+  "by_person": 0.4687
+ }
+}
