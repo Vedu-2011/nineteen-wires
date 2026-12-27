@@ -38,7 +38,8 @@ async function clipOf(id) {
   return decodeClip(await loadPack(), people.findIndex((p) => p.id === id) * CLIP_BYTES);
 }
 const him = recordings("him.bin", 1);
-him.catch(() => {});
+// The first screen goes first: the big downloads wait for his small file, then a moment more. A tap starts them at once.
+const firstLook = him.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1500)));
 
 function playButton(button, trace) {
   const label = (on) => {
@@ -254,7 +255,7 @@ async function startPeople() {
   addEventListener("popstate", () => { if (fromAddress() !== selected) select(fromAddress(), { first: true }); });
   await opening;
   document.documentElement.dataset.ready = "yes";
-  loadPack().then(() => { document.documentElement.dataset.pack = "yes"; }).catch(() => {});
+  firstLook.then(loadPack).then(() => { document.documentElement.dataset.pack = "yes"; }).catch(() => {});
 }
 
 // ---------- scoreboard numbers count up once ----------
@@ -278,4 +279,4 @@ function countUp() {
 }
 
 // Keeps a copy of the page on this device so it works with the network off.
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator) firstLook.then(() => navigator.serviceWorker.register("/sw.js")).catch(() => {});
