@@ -68,6 +68,8 @@ test("all three samples show the reference answers", async ({ page }) => {
     await expect(page.locator("#who-says")).toHaveText(`From one row, it named the right person ${named[0]}% of the time. Guessing gets ${named[1]}%.`);
     await expect(page.getByText("High here means your numbers carry who the person is. That is what a shuffled test can score on.")).toBeVisible();
     await expect(page.locator("#result-size")).toContainText(`${want.rows.toLocaleString("en-US")} rows, ${want.people} people, ${want.features} number columns`);
+    await expect(page.locator("#rule")).toContainText("60% or more in the usual test on coin-flip groups means these numbers can recognize people");
+    await expect(page.locator("#rule")).toBeVisible();
     await expect(page.locator("#tool-result").getByText(WARNING)).toBeVisible();
     await expect(page.locator("#tool-result").getByText("Test with people kept apart and report that number.")).toBeVisible();
   }

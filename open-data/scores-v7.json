@@ -1,0 +1,73 @@
+{
+ "dementia": {
+  "people": 88,
+  "inner_wires": [
+   "F3",
+   "F4",
+   "C3",
+   "C4",
+   "P3",
+   "P4",
+   "O1",
+   "O2",
+   "Fz",
+   "Cz",
+   "Pz"
+  ],
+  "1_all": [
+   2418,
+   6970
+  ],
+  "2_no_gamma": [
+   2006,
+   6970
+  ],
+  "3_no_edge_wires": [
+   1663,
+   6970
+  ],
+  "4a_no_gamma_no_edge": [
+   1271,
+   6970
+  ],
+  "4b_no_gamma_no_beta_no_edge": [
+   1101,
+   6970
+  ]
+ },
+ "parkinsons": {
+  "people": 149,
+  "inner_wires": [
+   "F3",
+   "F4",
+   "C3",
+   "C4",
+   "P3",
+   "P4",
+   "O1",
+   "O2",
+   "Fz",
+   "Cz"
+  ],
+  "1_all": [
+   1149,
+   1788
+  ],
+  "2_no_gamma": [
+   967,
+   1788
+  ],
+  "3_no_edge_wires": [
+   1044,
+   1788
+  ],
+  "4a_no_gamma_no_edge": [
+   843,
+   1788
+  ],
+  "4b_no_gamma_no_beta_no_edge": [
+   781,
+   1788
+  ]
+ }
+}

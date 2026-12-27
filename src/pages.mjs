@@ -155,7 +155,7 @@ ${sampleButton("sample-no-leak", "Try a made-up file with no leak", "Made-up fil
 <p class="result-name" id="result-name"></p>
 <${h3} id="verdict" tabindex="-1"></${h3}>
 <div id="result-notes"></div>
-<div class="pair">
+${alone ? `<p class="quiet" id="rule">${RULE}</p>\n` : ""}<div class="pair">
 <${h4}>Coin-flip groups, where there is nothing real to find</${h4}>
 ${liveBar("coin-usual", usual, "wrongway")}
 ${liveBar("coin-strict", strict, "rightway")}
@@ -182,6 +182,8 @@ ${liveBar("real-strict", strict, "rightway")}
 </section>`;
 };
 
+// The rule in engine.js (`fits` and `leak`) and tool.js, in words.
+const RULE = "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.";
 const PIECES = "Each recording is cut into short pieces. Shuffling the pieces puts the same person on both sides of the test, so an AI can score well just by recognizing the person.";
 const OWN_MODEL = "It doesn’t run your model. It runs a simple model of its own on your numbers, two ways. If made-up coin-flip groups score high the usual way, a shuffled score on these numbers can’t be trusted, whatever model made it.";
 
@@ -199,7 +201,38 @@ const nameBar = (kind, value, guess, says) => {
   return `<svg class="name-bar" role="img" aria-label="${says}: ${value}%"><rect class="${kind}" y="4" width="${at(value)}" height="20" rx="2"/><rect class="guessing" x="${at(guess)}" width="2" height="28"/><text x="${at(value)}" y="20" dx="8">${value}%</text></svg>`;
 };
 
-const named = ({ named: { own, second }, models }) => `<section class="named" id="named" aria-labelledby="named-title">
+// Two bars for each row of a chart: my dementia data and the second dataset.
+const chartKey = `<p class="band-key"><span><i class="key own"></i>Dementia data</span><span><i class="key second"></i>Parkinson’s data</span><span><i class="key guess"></i>Guessing</span></p>`;
+const pairRow = ({ own, second }, name, detail, a, b) => `<div class="band"><p><b>${name}</b>${detail ? ` <span>${detail}</span>` : ""}</p><div>${nameBar("own", a, own.guess, `${name}, dementia data`)}${nameBar("second", b, second.guess, `${name}, Parkinson’s data`)}</div></div>`;
+
+// Which rhythm gives a person away? (run 6, on /how/)
+const bandChart = ({ named: set }) => `<div class="figure">
+${chartKey}
+${BANDS.map(([id, name, speed]) => pairRow(set, `${name} only`, `${speed} waves a second`, set.own.band[id], set.second.band[id])).join("\n")}
+</div>`;
+
+// Is it just muscle? (run 7) In the order of scores-v7.json: [short name, the rest of it].
+const WITHOUT = [
+  ["Everything", "all bands, all wires"],
+  ["No gamma", "the fastest band"],
+  ["No edge wires", "forehead, temples, near the jaw"],
+  ["No gamma, no edge wires", ""],
+  ["Only the slow bands", "delta, theta and alpha, on the inner wires"],
+];
+const muscleChart = ({ named: set, muscle }) => `${chartKey}
+${WITHOUT.map(([name, detail], i) => pairRow(set, name, detail, muscle.own.rows[i].share, muscle.second.rows[i].share)).join("\n")}`;
+const muscleWords = ({ named: { own, second }, muscle }) => `On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw, so I took out where muscle is strongest: the fast bands and the wires at the forehead, temples and near the jaw. With only the three slow bands on the inner wires, it still named the right person ${muscle.own.slow}% of the time out of ${own.people} and ${muscle.second.slow}% out of ${second.people}. That is ${muscle.own.times} and ${muscle.second.times} times better than guessing. So the signature gets weaker without those parts, but it is not only muscle.`;
+const MUSCLE_LIMIT = "This removes where muscle is strongest. It can’t prove what is brain and what is muscle.";
+const SAME_VISIT = "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.";
+
+const modelsTable = ({ models }) => `<table class="models-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Dementia</th><th scope="col">Parkinson’s</th></tr></thead>
+<tbody>${models.map(([name, note, ...sets]) => `<tr><th scope="row">${name}${note ? ` <span>(${note})</span>` : ""}</th>${sets.map((s) => `<td><p>Usual <b>${s.usual}%</b></p><p>Strict <b>${s.strict}%</b></p><span>${s.rounds} rounds</span></td>`).join("")}</tr>`).join("\n")}</tbody>
+</table>`;
+
+const named = (n) => {
+  const { own, second } = n.named;
+  return `<section class="named" id="named" aria-labelledby="named-title">
 <div class="wrap">
 <div class="grid heading">
 <h2 id="named-title">Why it is fooled: it can tell who you are</h2>
@@ -211,28 +244,21 @@ const named = ({ named: { own, second }, models }) => `<section class="named" id
 </div>
 <div class="grid bands">
 <div class="band-chart">
-<h3>Which rhythm gives a person away?</h3>
-<p>The same test, with only one speed of brain waves at a time.</p>
-<p class="band-key"><span><i class="key own"></i>Dementia data</span><span><i class="key second"></i>Parkinson’s data</span><span><i class="key guess"></i>Guessing</span></p>
-${BANDS.map(([id, name, speed]) => `<div class="band"><p><b>${name}</b> <span>${speed} waves a second</span></p><div>${nameBar("own", own.band[id], own.guess, `${name} only, dementia data`)}${nameBar("second", second.band[id], second.guess, `${name} only, Parkinson’s data`)}</div></div>`).join("\n")}
+<h3>Is it just muscle? Not only.</h3>
+<p>How often it named the right person with parts of the signal taken out.</p>
+${muscleChart(n)}
 </div>
 <div class="band-words">
-<p>In both datasets it was the fastest band, gamma. The slow theta band, the one my Alzheimer’s AI leans on, gave away the least on the dementia data.</p>
-<p>On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw, so part of this signature may be muscle and not brain. I didn’t test that.</p>
-<p>${link(LINKS.earlier, "An earlier study of 109 people")} also found the fast bands identified people better than the slow ones.</p>
-<p>Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.</p>
+<p>${muscleWords(n)}</p>
+<p>${MUSCLE_LIMIT}</p>
+<p>${SAME_VISIT}</p>
+<p>Of the five rhythm bands, the fastest one, gamma, gave people away the most in both datasets.</p>
+<p class="more"><a href="/how/#bands">All five rhythm bands</a><a href="/how/#models">Three kinds of model, same result</a></p>
 </div>
-</div>
-<div class="grid models">
-<div class="models-words"><h3>Is it only the simplest model? No.</h3>
-<p>Three kinds of AI on groups I made up with coin flips. Guessing gets about 50%.</p></div>
-<table class="models-table">
-<thead><tr><th scope="col">Model</th><th scope="col">Dementia</th><th scope="col">Parkinson’s</th></tr></thead>
-<tbody>${models.map(([name, note, ...sets]) => `<tr><th scope="row">${name}${note ? ` <span>(${note})</span>` : ""}</th>${sets.map((s) => `<td><p>Usual <b>${s.usual}%</b></p><p>Strict <b>${s.strict}%</b></p><span>${s.rounds} rounds</span></td>`).join("")}</tr>`).join("\n")}</tbody>
-</table>
 </div>
 </div>
 </section>`;
+};
 
 export function home(n, assets, bytes) {
   const him = `${n.him.age}-year-old man`;
@@ -278,11 +304,11 @@ ${coinFlips(bytes["sample-windows"])}
 <div class="set"><h3>Dementia data, ${n.coins.own.people} people, eyes closed</h3><p class="quiet">Average of ${n.coins.own.rounds} rounds of coin flips</p>
 ${bar(usual, "wrongway", n.coins.own.usual)}
 ${bar(strict, "rightway", n.coins.own.strict)}
-<p class="quiet">The usual test gave ${n.coins.own.range[0]}% to ${n.coins.own.range[1]}%. These are for the simplest AI (nearest neighbor). Another kind (logistic regression) got ${n.coins.logistic.usual}% and ${n.coins.logistic.strict}%.</p></div>
+<p class="quiet">${n.coins.own.usual}% is the average of ${n.coins.own.rounds} rounds (${n.coins.own.range[0]}% to ${n.coins.own.range[1]}%). These are for the simplest AI (nearest neighbor). Another kind (logistic regression) got ${n.coins.logistic.usual}% and ${n.coins.logistic.strict}%.</p></div>
 <div class="set"><h3>Parkinson’s data, ${n.coins.second.people} people, eyes open</h3><p class="quiet">Average of ${n.coins.second.rounds} rounds of coin flips</p>
 ${bar(usual, "wrongway", n.coins.second.usual)}
 ${bar(strict, "rightway", n.coins.second.strict)}
-<p class="quiet">I did the same kind of check on a second dataset from different labs. The effect was bigger. The two runs are not exactly alike: this one used ${n.second.rows} pieces and recordings with no cleaning. ${link(LINKS.second, "OpenNeuro ds004584")}, CC0.</p></div>
+<p class="quiet">${n.coins.second.usual}% is the average of ${n.coins.second.rounds} rounds (${n.coins.second.range[0]}% to ${n.coins.second.range[1]}%). I did the same kind of check on a second dataset from different labs. The effect was bigger. The two runs are not exactly alike: this one used ${n.second.rows} pieces and recordings with no cleaning. ${link(LINKS.second, "OpenNeuro ds004584")}, CC0.</p></div>
 </div>
 <div class="grid sets real-labels">
 <div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
@@ -439,7 +465,7 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I ran five tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips. Plan 5 was going to be my own count of how papers that use these recordings tested their AI. I stopped it before counting anything, because the people who published the recordings had <a href="/open-data/RESULT-5.md">already published that count</a>. So the fifth test is number 6: can the AI name the person?</p>
+<p>I ran six tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips. Plan 5 was going to be my own count of how papers that use these recordings tested their AI. I stopped it before counting anything, because the people who published the recordings had <a href="/open-data/RESULT-5.md">already published that count</a>. Test 6 asks if the AI can name the person. Test 7 asks if that is just muscle, and I planned it after I had seen test 6.</p>
 <div class="table-box" tabindex="0" role="region" aria-label="Plans and scores"><table>
 <caption>When each plan and its scores were saved (UTC, December 26 and 27, 2026)</caption>
 <thead><tr><th scope="col">Test</th><th scope="col">Plan</th><th scope="col">Scores</th></tr></thead>
@@ -450,13 +476,16 @@ export function how(n, assets, model) {
 <tr><td><a href="/open-data/PLAN-4.md">4. Second dataset</a></td><td>Dec 27, 02:25</td><td>Dec 27, 02:26</td></tr>
 <tr><td><a href="/open-data/PLAN-5-paper-count.md">5. Count of papers</a></td><td>Dec 27, 07:08</td><td>stopped Dec 27, 07:09, no scores</td></tr>
 <tr><td><a href="/open-data/PLAN-6.md">6. Who is this?</a></td><td>Dec 27, 07:17</td><td>Dec 27, 07:33</td></tr>
+<tr><td><a href="/open-data/PLAN-7.md">7. Is it just muscle?</a></td><td>Dec 27, 13:41:49</td><td>Dec 27, 13:41:52</td></tr>
 </tbody></table></div>
-<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3, 4 and 6 and the note on plan 5 were rough guesses and run a few minutes late. Go by the saved ones.</p>
+<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3, 4, 6 and 7 and the note on plan 5 were rough guesses and run late. Go by the saved ones. Test 7 takes about a second to run, so its plan and scores were saved three seconds apart. Where plan 7 says “judges asked”, it means AI judges I practiced with, not people.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 <p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
-<p>I ran the same coin flips with two other kinds of AI. Logistic regression got ${n.models[1][2].usual}% and ${n.models[1][2].strict}% on the dementia data (${n.models[1][2].rounds} rounds), and ${n.models[1][3].usual}% and ${n.models[1][3].strict}% on the Parkinson’s data (${n.models[1][3].rounds} rounds). Random forest got ${n.models[2][2].usual}% and ${n.models[2][2].strict}% (${n.models[2][2].rounds} rounds), and ${n.models[2][3].usual}% and ${n.models[2][3].strict}% (${n.models[2][3].rounds} rounds).</p>
+<h3 id="models">Three kinds of model, same result</h3>
+<p>Is it only the simplest model? No. I ran the same coin flips with two other kinds of AI. Guessing gets about 50%.</p>
+${modelsTable(n)}
 <h3 id="who-is-this">Who is this?</h3>
-<p>The last test asks if one 4-second piece is enough to name the person it came from. It uses the same nearest neighbor and the same numbers. It trains on the first 40% of each person’s pieces and is tested on the last 40%. The middle is dropped, so the two parts are not side by side.</p>
+<p>Test 6 asks if one 4-second piece is enough to name the person it came from. It uses the same nearest neighbor and the same numbers. It trains on the first 40% of each person’s pieces and is tested on the last 40%. The middle is dropped, so the two parts are not side by side.</p>
 <div class="table-box" tabindex="0" role="region" aria-label="How often the right person was named"><table>
 <caption>How often it named the right person</caption>
 <thead><tr><th scope="col">Numbers used</th><th scope="col">Dementia, ${n.named.own.people} people (guessing ${n.named.own.guess}%)</th><th scope="col">Parkinson’s, ${n.named.second.people} people (guessing ${n.named.second.guess}%)</th></tr></thead>
@@ -464,10 +493,29 @@ export function how(n, assets, model) {
 <tr><td>All five speeds</td><td>${n.named.own.all}%</td><td>${n.named.second.all}%</td></tr>
 ${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</td><td>${n.named.second.band[id]}%</td></tr>`).join("\n")}
 </tbody></table></div>
+<h3 id="bands">All five rhythm bands</h3>
+<p>Which rhythm gives a person away? These are the same numbers as a chart, one speed of brain waves at a time.</p>
+${bandChart(n)}
+<p>In both datasets it was the fastest band, gamma. The slow theta band, the one my Alzheimer’s AI leans on, gave away the least on the dementia data. An earlier study of 109 people also found the fast bands identified people better than the slow ones (${link(LINKS.earlier, "Demuru and Fraschini, 2020")}).</p>
 <p>By group on the dementia data, with all five speeds: ${n.named.group.alzheimers}% for pieces from people with Alzheimer’s, ${n.named.group.frontotemporal}% with frontotemporal dementia and ${n.named.group.healthy}% for healthy people. I also ran it on one part of the head at a time. Those parts have different numbers of wires, so I don’t rank them. They are in <a href="/open-data/scores-v6.json">the raw scores</a>.</p>
 <p>The exact file for this test is <a href="/open-data/scores-v6-counts.json">the count of right answers</a>. The shares of right answers above are worked out from it. The raw scores file has the same results, already rounded.</p>
-<p>On the scalp, fast activity also picks up muscle tension in the head and jaw (${link(LINKS.muscle, "Muthukumaraswamy, Frontiers in Human Neuroscience, 2013")}), so part of this signature may be muscle and not brain. I didn’t test that. An earlier study of 109 people also found the fast bands identified people better than the slow ones (${link(LINKS.earlier, "Demuru and Fraschini, 2020")}).</p>
-<p>Both halves come from the same visit. This shows a person can be recognized within one recording, not across days. These are anonymous public recordings, so the AI only matches a piece to one of the people in the same file.</p>
+<p>${SAME_VISIT} These are anonymous public recordings, so the AI only matches a piece to one of the people in the same file.</p>
+<h3 id="muscle">Is it just muscle?</h3>
+<p>${muscleWords(n)} (${link(LINKS.muscle, "Muthukumaraswamy, Frontiers in Human Neuroscience, 2013")}.)</p>
+<p>Test 7 is test 6 again, with the same pieces, the same split and the same model. Only the numbers it may use change.</p>
+<div class="table-box" tabindex="0" role="region" aria-label="Naming the person with parts taken out"><table>
+<caption>How often it named the right person, with parts taken out</caption>
+<thead><tr><th scope="col">Numbers used</th><th scope="col">Dementia, ${n.named.own.people} people (guessing ${n.named.own.guess}%)</th><th scope="col">Parkinson’s, ${n.named.second.people} people (guessing ${n.named.second.guess}%)</th></tr></thead>
+<tbody>
+${["Everything (test 6)", "Gamma removed", "Edge wires removed", "Gamma and edge wires removed", "Gamma, beta and edge wires removed (only the three slow bands on inner wires)"].map((name, i) => `<tr><td>${name}</td>${[n.muscle.own, n.muscle.second].map(({ rows }) => `<td><b>${rows[i].share}%</b><br>${rows[i].right} of ${rows[i].total}</td>`).join("")}</tr>`).join("\n")}
+</tbody></table></div>
+<ul>
+<li>Edge wires, taken out: Fp1, Fp2, F7, F8, T3, T4, T5 and T6. The second dataset calls the last four T7, T8, P7 and P8.</li>
+<li>Inner wires, dementia data (${n.muscle.own.wires.length}): ${n.muscle.own.wires.join(", ")}.</li>
+<li>Inner wires, Parkinson’s data (${n.muscle.second.wires.length}): ${n.muscle.second.wires.join(", ")}.</li>
+<li>The three slow bands are delta, theta and alpha.</li>
+</ul>
+<p>${MUSCLE_LIMIT} Fewer numbers can also make it harder to name anyone, so the drop is not a measure of how much was muscle.</p>
 <h3>Others have measured this too</h3>
 <p>A public project measured the same leak on these recordings in December 2026 with scripts and notebooks (${link(LINKS.others, "github.com/jgtux/eeg-dementia-leakage")}). What Nineteen Wires adds is a check anyone can run on their own numbers in a browser, the coin-flip test, and a second dataset.</p>
 
@@ -497,14 +545,14 @@ ${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</t
 
 <h2 id="files">All the files</h2>
 <ul>
-<li>The five test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a>, <a href="/open-data/PLAN-4.md">4</a> and <a href="/open-data/PLAN-6.md">6</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
+<li>The six test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a>, <a href="/open-data/PLAN-4.md">4</a>, <a href="/open-data/PLAN-6.md">6</a> and <a href="/open-data/PLAN-7.md">7</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
 <li>The plan I stopped: <a href="/open-data/PLAN-5-paper-count.md">5</a>, and <a href="/open-data/RESULT-5.md">why</a></li>
 <li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
-<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a> and <a href="/open-data/score6.py">test 6</a></li>
+<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a>, <a href="/open-data/score6.py">test 6</a> and <a href="/open-data/score7.py">test 7</a></li>
 <li><a href="/open-data/tool_ref.py">The two tests and the coin flips in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
-<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a> and <a href="/open-data/scores-v6.json">test 6</a>, with its <a href="/open-data/scores-v6-counts.json">exact counts</a></li>
+<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a>, <a href="/open-data/scores-v6.json">test 6</a>, with its <a href="/open-data/scores-v6-counts.json">exact counts</a>, and <a href="/open-data/scores-v7.json">test 7</a></li>
 <li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>
 <li>The answers the checker must give: <a href="/data/sample-reference.json">real windows</a>, <a href="/data/sample-second-dataset-reference.json">second dataset</a> and <a href="/data/sample-no-leak-reference.json">made-up file</a></li>
 <li><a href="/data/people.json">The ${n.people} people</a>, <a href="/data/scores.json">the scores</a> and <a href="/data/model.json">the model’s weights</a></li>

@@ -1,6 +1,6 @@
-// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4, v6 and v6-counts.json.
+// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4, v6, v6-counts and v7.json.
 // The few outside numbers come from SOURCES.md, with their links.
-export function numbers(scores, people, { v2, v3, v4, v6, v6counts }) {
+export function numbers(scores, people, { v2, v3, v4, v6, v6counts, v7 }) {
   const a = scores.A_vs_C;
   const f = scores.A_vs_F;
   const right = a.confusion.pos_called_pos + a.confusion.neg_called_neg;
@@ -21,6 +21,12 @@ export function numbers(scores, people, { v2, v3, v4, v6, v6counts }) {
   const share = (c) => p1(c.right / c.total);
   const shares = (counts) => Object.fromEntries(Object.entries(counts).map(([key, c]) => [key, share(c)]));
   const named = (set) => ({ people: v6[set].people, guess: p1(v6[set].chance), all: share(v6counts[set].all), band: shares(v6counts[set].band) });
+  // Is it just muscle? (run 7) Every count there is [right, total].
+  const without = (set) => {
+    const { people: all, inner_wires: wires, ...runs } = v7[set];
+    const [right, total] = runs["4b_no_gamma_no_beta_no_edge"];
+    return { wires, rows: Object.values(runs).map(([r, t]) => ({ right: r, total: t, share: share({ right: r, total: t }) })), slow: share({ right, total }), times: Math.round((right / total) * all) };
+  };
   const flips = (m) => ({ ...pair(m.shuffled_mean, m.by_person_mean), rounds: m.repeats });
   return {
     people: people.length,
@@ -38,10 +44,11 @@ export function numbers(scores, people, { v2, v3, v4, v6, v6counts }) {
     coins: {
       own: { ...pair(near.shuffled_mean, near.by_person_mean), range: range(near, "shuffled"), rounds: v3.repeats, people: v3.people, windows: v3.windows.toLocaleString("en-US"), whole: pct(near.shuffled_mean) },
       logistic: pair(logistic.shuffled_mean, logistic.by_person_mean),
-      second: { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length, people: v4.people, whole: pct(v4.coin_flip_mean.shuffled) },
+      second: { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length, people: v4.people, whole: pct(v4.coin_flip_mean.shuffled), range: [Math.min, Math.max].map((end) => p1(end(...v4.coin_flip.map((c) => c.shuffled)))) },
     },
     // From one 4-second piece, was the right person named? (run 6)
     named: { own: named("A_dementia"), second: named("A_parkinsons"), group: shares(v6counts.A_dementia.all_by_group) },
+    muscle: { own: without("dementia"), second: without("parkinsons") },
     // Three kinds of AI on the same coin flips: [name, dementia data, Parkinson's data]
     models: [
       ["Nearest neighbor", "the one in the check", { ...pair(near.shuffled_mean, near.by_person_mean), rounds: v3.repeats }, { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length }],

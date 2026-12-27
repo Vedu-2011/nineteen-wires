@@ -37,11 +37,23 @@ Three kinds of AI on the coin-flip groups. Guessing gets about 50%.
 | Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
 | Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
 
-The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.2% on the dementia data. On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so part of this signature may be muscle and not brain. I didn't test that. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
+The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.2% on the dementia data.
+
+On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so I took out where muscle is strongest: the fast bands and the wires at the forehead, temples and near the jaw. With only the three slow bands on the inner wires, it still named the right person 15.8% of the time out of 88 and 43.7% out of 149. That is 14 and 65 times better than guessing. So the signature gets weaker without those parts, but it is not only muscle.
+
+| Numbers used | Dementia data, 88 people (guessing 1.1%) | Parkinson's data, 149 people (guessing 0.7%) |
+|---|---|---|
+| Everything (test 6) | 34.7% (2418 of 6970) | 64.3% (1149 of 1788) |
+| Gamma removed | 28.8% (2006 of 6970) | 54.1% (967 of 1788) |
+| Edge wires removed | 23.9% (1663 of 6970) | 58.4% (1044 of 1788) |
+| Gamma and edge wires removed | 18.2% (1271 of 6970) | 47.1% (843 of 1788) |
+| Gamma, beta and edge wires removed (only the three slow bands on inner wires) | 15.8% (1101 of 6970) | 43.7% (781 of 1788) |
+
+This removes where muscle is strongest. It can't prove what is brain and what is muscle. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
 
 Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer's-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got 73.8%.
 
-I ran five tests (1, 2, 3, 4 and 6) and wrote each plan before I saw its scores. Plan 5, my own count of papers, was stopped before any counting: the people who published the recordings had already published that count (`open-data/RESULT-5.md`). The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
+I ran six tests (1, 2, 3, 4, 6 and 7) and wrote each plan before I saw its scores. Plan 5, my own count of papers, was stopped before any counting: the people who published the recordings had already published that count (`open-data/RESULT-5.md`). The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
 
 | Test | Plan saved | Scores saved |
 |---|---|---|
@@ -51,6 +63,9 @@ I ran five tests (1, 2, 3, 4 and 6) and wrote each plan before I saw its scores.
 | 4. Second dataset (`PLAN-4.md`) | Dec 27, 02:25 | Dec 27, 02:26 |
 | 5. Count of papers (`PLAN-5-paper-count.md`) | Dec 27, 07:08 | stopped Dec 27, 07:09, no scores |
 | 6. Who is this? (`PLAN-6.md`) | Dec 27, 07:17 | Dec 27, 07:33 |
+| 7. Is it just muscle? (`PLAN-7.md`) | Dec 27, 13:41:49 | Dec 27, 13:41:52 |
+
+Test 7 takes about a second to run, so its plan and scores were saved three seconds apart. I planned it after I had seen test 6.
 
 A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
 
@@ -71,7 +86,7 @@ data/  ->  build.mjs  ->  dist/  (plain HTML, CSS and JavaScript, no server)
 
 `open-data/tool_ref.py` is the maths of the two tests and the coin flips in Python. The browser must give its answers on all three sample files, to 4 decimals. The "name the person" counts it must match are in `TOOL-SPEC.md` (`tests/unit/engine.test.mjs`).
 
-Every test score on the page is read from `data/` and `open-data/scores-v2.json`, `-v3`, `-v4` and `-v6` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
+Every test score on the page is read from `data/` and `open-data/scores-v2.json`, `-v3`, `-v4`, `-v6` and `-v7` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
 
 ## Run it
 
@@ -106,7 +121,7 @@ python code/score.py       # makes code/scores-v1.json, compare it with open-dat
 
 - My AI: 88 people, one hospital, one recording each, already cleaned.
 - The checker uses one simple model and looks for one mistake. "No problem found" can still be wrong: a stronger model might recognize people from numbers this one can't.
-- "Who is this?" only matches a piece to one of the people in the same file, within one visit. Part of what it picks up may be muscle.
+- "Who is this?" only matches a piece to one of the people in the same file, within one visit. Part of what it picks up may be muscle. Test 7 shows it is not only muscle, but can't say how much is.
 - It cannot tell the two diseases apart: 36 of 59, the same as always guessing Alzheimer's.
 - No doctor has reviewed it.
 

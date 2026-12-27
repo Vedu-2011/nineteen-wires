@@ -12,14 +12,14 @@ const json = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const people = json("data/people.json").people;
 const [v2, v3, v4, v6] = [2, 3, 4, 6].map((v) => json(`open-data/scores-v${v}.json`));
 const v6counts = json("open-data/scores-v6-counts.json");
-const n = numbers(json("data/scores.json"), people, { v2, v3, v4, v6, v6counts });
+const n = numbers(json("data/scores.json"), people, { v2, v3, v4, v6, v6counts, v7: json("open-data/scores-v7.json") });
 const list = cards(n);
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const text = (start) => { const c = list.find((x) => x.file.startsWith(start)); return `${words(c.html)} | ${c.caption}`; };
 const count = (group, call) => people.filter((p) => p.group === group && (!call || p.call === call)).length;
 
-test("fourteen cards, each with a caption of 140 characters or less", () => {
-  assert.equal(list.length, 14);
+test("fifteen cards, each with a caption of 140 characters or less", () => {
+  assert.equal(list.length, 15);
   for (const c of list) assert.ok(c.caption.length <= 140, `${c.file}: ${c.caption.length}`);
 });
 
@@ -58,6 +58,16 @@ test("the who-is-this card and the three-models card match the score files", () 
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const mean = (m) => cell(m.shuffled_mean, m.by_person_mean);
   assert.ok(text("14").includes(`Nearest neighbor ${mean(near)} ${cell(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person)} Logistic regression ${mean(logistic)} ${mean(v6.B_parkinsons_logistic)} Random forest ${mean(v6.B_dementia_random_forest)} ${mean(v6.B_parkinsons_random_forest)}`));
+});
+
+test("the not-only-muscle card matches scores-v7.json", () => {
+  const { dementia, parkinsons } = json("open-data/scores-v7.json");
+  const share = ([right, total]) => (Math.round((right / total) * 1000) / 10).toFixed(1);
+  const keys = Object.keys(dementia).filter((k) => /^\d/.test(k));
+  assert.equal(keys.length, 5);
+  const drawn = [...list.find((c) => c.file.startsWith("15")).html.matchAll(/<rect width="([\d.]+)"[\s\S]*?>([\d.]+)%<\/text>/g)].map((m) => [+(+m[1]).toFixed(1), m[2]]);
+  assert.deepEqual(drawn, keys.flatMap((k) => [dementia, parkinsons].map((s) => share(s[k]))).map((v) => [+(v * 10).toFixed(1), v]));
+  assert.ok(text("15").includes(`${share(dementia[keys[4]])}% Dementia data, 88 people.`) && text("15").includes(`${share(parkinsons[keys[4]])}% Parkinson’s data, 149 people.`));
 });
 
 test("every other number on a card is a published number in SOURCES.md", () => {

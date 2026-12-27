@@ -198,7 +198,7 @@ progress::-webkit-progress-value { background: var(--ftd); } progress::-moz-prog
 .track { fill: var(--scrub-up); } .wrongway { fill: var(--alz-lit); } .rightway { fill: var(--bone); }
 
 /* It can tell who you are. These two colors mean the dataset, never a diagnosis. */
-.named { background: var(--paper-down); --own: #0a7a5c; --second: #a86c00; }
+.named { background: var(--paper-down); } .named, .figure { --own: #0a7a5c; --second: #a86c00; }
 .named-big { row-gap: 28px; }
 .named-big p { grid-column: span 6; }
 .named-big .big { display: block; }
@@ -219,13 +219,13 @@ progress::-webkit-progress-value { background: var(--ftd); } progress::-moz-prog
 .name-bar text { fill: var(--ink); font-size: 16px; font-weight: 700; }
 .band-words { grid-column: 8 / 13; }
 .band-words p + p { margin-top: 16px; }
-.models { margin-top: 72px; align-items: start; }
-.models-words { grid-column: 1 / 5; }
-.models-table { grid-column: 5 / 13; margin: 0; table-layout: fixed; }
+.more a { display: block; width: fit-content; padding: 4px 0; font-weight: 700; }
+.page .figure { margin: 18px 0 24px; } .page .figure p { margin-top: 0; } .page .figure .band-key { margin: 14px 0 20px; }
+.models-table { table-layout: fixed; }
 .models-table thead th { background: none; padding-block: 0 4px; }
 .models-table tbody > tr > * { background: var(--paper-up); }
 .models-table span { font-size: 14.5px; font-weight: 400; color: var(--ink-soft); }
-.models-table td p { line-height: 1.35; }
+.page .models-table td p { line-height: 1.35; margin: 0; }
 
 /* Check your own numbers */
 .check { background: var(--paper); }
@@ -304,8 +304,8 @@ th { background: var(--paper-down); }
   .chart, .person { grid-column: 1 / -1; }
   .person { position: static; margin-top: 20px; }
   .first-side { grid-row: auto; }
-  .first-link, .first h1, .check h1, .first-side, .heading h2, .heading > p, .heading .intro, .set, .coin-side, .coin-bars, .tool-in, .tool-out, .beside, .who h2, .who-words, .who-limits, .band-chart, .band-words, .models-words, .models-table { grid-column: 1 / -1; }
-  .band-words { margin-top: 32px; } .models-words { margin-bottom: 20px; }
+  .first-link, .first h1, .check h1, .first-side, .heading h2, .heading > p, .heading .intro, .set, .coin-side, .coin-bars, .tool-in, .tool-out, .beside, .who h2, .who-words, .who-limits, .band-chart, .band-words { grid-column: 1 / -1; }
+  .band-words { margin-top: 32px; }
   .first-side, .heading > p, .heading .intro { margin-top: 18px; }
   .who-limits { margin-top: 44px; }
   .big, .score-words, .strokes { grid-column: 1 / -1; }
@@ -335,7 +335,7 @@ th { background: var(--paper-down); }
   .coin-bars .bar-number { font-size: 48px; }
   .bar-number { font-size: 34px; }
   .real-labels { margin-top: 52px; }
-  .bands, .models { margin-top: 52px; }
+  .bands { margin-top: 52px; }
   .named-big .big { font-size: clamp(44px, 14.6vw, 60px); } .named-big span { font-size: 16px; line-height: 1.35; }
   .band { grid-template-columns: 1fr; gap: 6px; } .band b { display: inline; margin-right: 6px; }
   .models-table { font-size: 16px; }
