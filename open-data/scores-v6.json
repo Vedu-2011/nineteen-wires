@@ -1,0 +1,199 @@
+{
+ "A_dementia": {
+  "people": 88,
+  "chance": 0.0114,
+  "train_pieces": 6970,
+  "test_pieces": 6970,
+  "all": {
+   "numbers": 95,
+   "right": 0.3469
+  },
+  "all_by_group": {
+   "alzheimers": 0.3045,
+   "frontotemporal": 0.4303,
+   "healthy": 0.3407
+  },
+  "band": {
+   "delta": {
+    "numbers": 19,
+    "right": 0.2321
+   },
+   "theta": {
+    "numbers": 19,
+    "right": 0.0725
+   },
+   "alpha": {
+    "numbers": 19,
+    "right": 0.189
+   },
+   "beta": {
+    "numbers": 19,
+    "right": 0.235
+   },
+   "gamma": {
+    "numbers": 19,
+    "right": 0.3605
+   }
+  },
+  "region": {
+   "frontal": {
+    "wires": [
+     "Fp1",
+     "Fp2",
+     "F3",
+     "F4",
+     "F7",
+     "F8",
+     "Fz"
+    ],
+    "numbers": 35,
+    "right": 0.2142
+   },
+   "central": {
+    "wires": [
+     "C3",
+     "C4",
+     "Cz"
+    ],
+    "numbers": 15,
+    "right": 0.0726
+   },
+   "temporal": {
+    "wires": [
+     "T3",
+     "T4",
+     "T5",
+     "T6"
+    ],
+    "numbers": 20,
+    "right": 0.1677
+   },
+   "parietal": {
+    "wires": [
+     "P3",
+     "P4",
+     "Pz"
+    ],
+    "numbers": 15,
+    "right": 0.1047
+   },
+   "occipital": {
+    "wires": [
+     "O1",
+     "O2"
+    ],
+    "numbers": 10,
+    "right": 0.1165
+   }
+  }
+ },
+ "A_parkinsons": {
+  "people": 149,
+  "chance": 0.0067,
+  "train_pieces": 1788,
+  "test_pieces": 1788,
+  "all": {
+   "numbers": 90,
+   "right": 0.6426
+  },
+  "band": {
+   "delta": {
+    "numbers": 18,
+    "right": 0.3065
+   },
+   "theta": {
+    "numbers": 18,
+    "right": 0.2097
+   },
+   "alpha": {
+    "numbers": 18,
+    "right": 0.25
+   },
+   "beta": {
+    "numbers": 18,
+    "right": 0.3702
+   },
+   "gamma": {
+    "numbers": 18,
+    "right": 0.6202
+   }
+  },
+  "region": {
+   "frontal": {
+    "wires": [
+     "Fp1",
+     "Fp2",
+     "F3",
+     "F4",
+     "F7",
+     "F8",
+     "Fz"
+    ],
+    "numbers": 35,
+    "right": 0.321
+   },
+   "central": {
+    "wires": [
+     "C3",
+     "C4",
+     "Cz"
+    ],
+    "numbers": 15,
+    "right": 0.2701
+   },
+   "temporal": {
+    "wires": [
+     "T7",
+     "T8",
+     "P7",
+     "P8"
+    ],
+    "numbers": 20,
+    "right": 0.3831
+   },
+   "parietal": {
+    "wires": [
+     "P3",
+     "P4"
+    ],
+    "numbers": 10,
+    "right": 0.2903
+   },
+   "occipital": {
+    "wires": [
+     "O1",
+     "O2"
+    ],
+    "numbers": 10,
+    "right": 0.226
+   }
+  }
+ },
+ "B_dementia_random_forest": {
+  "repeats": 5,
+  "shuffled_mean": 0.8136,
+  "shuffled_min": 0.805,
+  "shuffled_max": 0.8225,
+  "by_person_mean": 0.5016,
+  "by_person_min": 0.4671,
+  "by_person_max": 0.5572
+ },
+ "B_parkinsons_logistic": {
+  "repeats": 5,
+  "shuffled_mean": 0.6586,
+  "shuffled_min": 0.6528,
+  "shuffled_max": 0.6732,
+  "by_person_mean": 0.4676,
+  "by_person_min": 0.443,
+  "by_person_max": 0.5119
+ },
+ "B_parkinsons_random_forest": {
+  "repeats": 5,
+  "shuffled_mean": 0.8915,
+  "shuffled_min": 0.8803,
+  "shuffled_max": 0.9007,
+  "by_person_mean": 0.4832,
+  "by_person_min": 0.4391,
+  "by_person_max": 0.5228
+ }
+}

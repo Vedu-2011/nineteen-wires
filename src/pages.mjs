@@ -114,14 +114,15 @@ const checker = (n, bytes, alone) => {
 <div class="wrap">
 <div class="grid heading">
 <${h} id="check-title">Check your own numbers</${h}>
-<div class="intro"><p>${PIECES}</p><p>${OWN_MODEL}</p>${alone ? `<p>On the recordings this site uses, ${link(LINKS.review, "a 2026 review")} found only 12 of 46 papers passed all of its checks.</p>` : ""}</div>
+<div class="intro"><p>${PIECES}</p><p>${OWN_MODEL}</p></div>
 </div>
 <div class="grid tool">
 <div class="tool-in">
 <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" disabled><b id="file-words">Getting the checker ready…</b><span class="mouse-only">or drop it here</span></label>
 <noscript><p>The checker needs JavaScript turned on.</p></noscript>
 <p class="promise">Your file stays on this device. The check runs inside your browser, and nothing is sent anywhere.</p>
-<${h3} class="small-title">No file? Use one of mine</${h3}>
+${alone ? `<p class="quiet">On the recordings this site uses, ${link(LINKS.review, "a 2026 review")} found only 12 of 46 papers passed all of its checks.</p>
+` : ""}<${h3} class="small-title">No file? Use one of mine</${h3}>
 <div class="samples">
 ${sampleButton("sample-windows", "Try it on my real brain-wave windows", "My real brain-wave windows")}
 ${sampleButton("sample-second-dataset", "Try it on a second public dataset (Parkinson’s, 149 people)", "Second public dataset (Parkinson’s, 149 people)")}
@@ -184,6 +185,50 @@ const lane = (group, name, n, says) => `<section class="lane" data-group="${grou
 <div class="dots" role="group" aria-label="${n} people. Use the arrow keys to move."></div>
 </section>`;
 
+const BANDS = [["delta", "Delta", "0.5 to 4"], ["theta", "Theta", "4 to 8"], ["alpha", "Alpha", "8 to 13"], ["beta", "Beta", "13 to 25"], ["gamma", "Gamma", "25 to 45"]];
+
+// One bar on a 0% to 80% scale, its number beside it, and a thin line where guessing is. Positions are
+// attributes in percent, so the bar stretches with the page and the words do not.
+const nameBar = (kind, value, guess, says) => {
+  const at = (v) => `${(v * 1.25).toFixed(3)}%`;
+  return `<svg class="name-bar" role="img" aria-label="${says}: ${value}%"><rect class="${kind}" y="4" width="${at(value)}" height="20" rx="2"/><rect class="guessing" x="${at(guess)}" width="2" height="28"/><text x="${at(value)}" y="20" dx="8">${value}%</text></svg>`;
+};
+
+const named = ({ named: { own, second }, models }) => `<section class="named" id="named" aria-labelledby="named-title">
+<div class="wrap">
+<div class="grid heading">
+<h2 id="named-title">Why it is fooled: it can tell who you are</h2>
+<p>From one 4-second piece of a recording, the same simple model named the right person ${own.all}% of the time out of ${own.people} people. Guessing gets ${own.guess}%. On the second dataset it was ${second.all}% out of ${second.people}.</p>
+</div>
+<div class="grid named-big">
+<p><b class="big">${own.all}%</b><span><i class="key own"></i>Dementia data, ${own.people} people. Guessing gets ${own.guess}%.</span></p>
+<p><b class="big">${second.all}%</b><span><i class="key second"></i>Parkinson’s data, ${second.people} people. Guessing gets ${second.guess}%.</span></p>
+</div>
+<div class="grid bands">
+<div class="band-chart">
+<h3>Which rhythm gives a person away?</h3>
+<p>The same test, with only one speed of brain waves at a time.</p>
+<p class="band-key"><span><i class="key own"></i>Dementia data</span><span><i class="key second"></i>Parkinson’s data</span><span><i class="key guess"></i>Guessing</span></p>
+${BANDS.map(([id, name, speed]) => `<div class="band"><p><b>${name}</b> <span>${speed} waves a second</span></p><div>${nameBar("own", own.band[id], own.guess, `${name} only, dementia data`)}${nameBar("second", second.band[id], second.guess, `${name} only, Parkinson’s data`)}</div></div>`).join("\n")}
+</div>
+<div class="band-words">
+<p>In both datasets it was the fastest band, gamma. The slow theta band, the one my Alzheimer’s AI leans on, gave away the least on the dementia data.</p>
+<p>On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw, so part of this signature may be muscle and not brain. I didn’t test that.</p>
+<p>${link(LINKS.earlier, "An earlier study of 109 people")} also found the fast bands identified people better than the slow ones.</p>
+<p>Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.</p>
+</div>
+</div>
+<div class="grid models">
+<div class="models-words"><h3>Is it only the simplest model? No.</h3>
+<p>Three kinds of AI on groups I made up with coin flips. Guessing gets about 50%.</p></div>
+<table class="models-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Dementia</th><th scope="col">Parkinson’s</th></tr></thead>
+<tbody>${models.map(([name, note, ...sets]) => `<tr><th scope="row">${name}${note ? ` <span>(${note})</span>` : ""}</th>${sets.map((s) => `<td><p>Usual <b>${s.usual}%</b></p><p>Strict <b>${s.strict}%</b></p><span>${s.rounds} rounds</span></td>`).join("")}</tr>`).join("\n")}</tbody>
+</table>
+</div>
+</div>
+</section>`;
+
 export function home(n, assets, bytes) {
   const him = `${n.him.age}-year-old man`;
   const body = `
@@ -238,7 +283,7 @@ ${bar(strict, "rightway", n.coins.second.strict)}
 <div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
 <p>Alzheimer’s or healthy, ${n.leak.windows} single pieces of recording, 4 seconds each. The bars are for logistic regression. Nearest neighbor got ${n.near.usual}% and ${n.near.strict}%.</p>
 <p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p>
-<p>It is still happening on these exact recordings. In 2026 the people who published them ${link(LINKS.review, "reviewed 46 papers")} built on them. Only 12 passed all of their checks. The average reported Alzheimer’s score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got ${n.accuracy.whole}%.</p></div>
+<p>It is still happening on these exact recordings. In 2026 the people who published them ${link(LINKS.review, "reviewed 46 papers")} built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer’s-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got ${n.accuracy.whole}%.</p></div>
 <div class="set">
 ${bar("Usual test, same person in training and test:", "wrongway", n.leak.mixed)}
 ${bar("Strict test, people kept apart:", "rightway", n.leak.apart)}
@@ -246,6 +291,8 @@ ${bar("Strict test, people kept apart:", "rightway", n.leak.apart)}
 </div>
 </div>
 </section>
+
+${named(n)}
 
 ${checker(n, bytes, false)}
 

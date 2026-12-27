@@ -1,6 +1,6 @@
-// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2 to v4.json.
+// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4 and v6.json.
 // The few outside numbers come from SOURCES.md, with their links.
-export function numbers(scores, people, { v2, v3, v4 }) {
+export function numbers(scores, people, { v2, v3, v4, v6 }) {
   const a = scores.A_vs_C;
   const f = scores.A_vs_F;
   const right = a.confusion.pos_called_pos + a.confusion.neg_called_neg;
@@ -17,6 +17,8 @@ export function numbers(scores, people, { v2, v3, v4 }) {
   const range = (m, key) => [p1(m[`${key}_min`]), p1(m[`${key}_max`])];
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const calls = (g) => Object.fromEntries(["alzheimers", "cant_tell", "healthy"].map((c) => [c, inGroup(g).filter((p) => p.call === c).length]));
+  const named = (m) => ({ people: m.people, guess: p1(m.chance), all: p1(m.all.right), band: Object.fromEntries(Object.entries(m.band).map(([b, v]) => [b, p1(v.right)])) });
+  const flips = (m) => ({ ...pair(m.shuffled_mean, m.by_person_mean), rounds: m.repeats });
   return {
     people: people.length,
     groups: { alzheimers: inGroup("alzheimers").length, healthy: inGroup("healthy").length, ftd: inGroup("ftd").length },
@@ -35,6 +37,14 @@ export function numbers(scores, people, { v2, v3, v4 }) {
       logistic: pair(logistic.shuffled_mean, logistic.by_person_mean),
       second: { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length, people: v4.people, whole: pct(v4.coin_flip_mean.shuffled) },
     },
+    // From one 4-second piece, was the right person named? (run 6)
+    named: { own: named(v6.A_dementia), second: named(v6.A_parkinsons), group: Object.fromEntries(Object.entries(v6.A_dementia.all_by_group).map(([g, v]) => [g, p1(v.right ?? v)])) },
+    // Three kinds of AI on the same coin flips: [name, dementia data, Parkinson's data]
+    models: [
+      ["Nearest neighbor", "the one in the check", { ...pair(near.shuffled_mean, near.by_person_mean), rounds: v3.repeats }, { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length }],
+      ["Logistic regression", "", { ...pair(logistic.shuffled_mean, logistic.by_person_mean), rounds: v3.repeats }, flips(v6.B_parkinsons_logistic)],
+      ["Random forest", "", flips(v6.B_dementia_random_forest), flips(v6.B_parkinsons_random_forest)],
+    ],
     near: pair(v3.real_labels_nearest_neighbor.shuffled, v3.real_labels_nearest_neighbor.by_person),
     second: { ...pair(v4.real.shuffled, v4.real.by_person), people: v4.people, rows: v4.rows.toLocaleString("en-US"), sick: 100, always: p1(100 / v4.people) }, // 100 with Parkinson's: SOURCES.md
     place: { right: v2.ten_numbers.right, n: v2.ten_numbers.n, caught: v2.ten_numbers.ftd_caught },
@@ -54,5 +64,7 @@ export const LINKS = {
   second: "https://doi.org/10.18112/openneuro.ds004584.v1.0.0",
   review: "https://doi.org/10.1007/s11571-026-10464-w",
   reviewFree: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13184051/",
+  muscle: "https://doi.org/10.3389/fnhum.2013.00138",
+  earlier: "https://arxiv.org/abs/2001.09424",
   others: "https://github.com/jgtux/eeg-dementia-leakage",
 };
