@@ -4,6 +4,7 @@ import { LINKS } from "./numbers.mjs";
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const SITE = process.env.SITE_URL || (host ? `https://${host}` : "");
 
+const TITLE = "Nineteen Wires: a trust test for brain-wave AI";
 const NOT = "Research demo, not a diagnosis.";
 const link = (href, words) => `<a href="${href}" rel="noreferrer">${words}</a>`;
 
@@ -13,7 +14,7 @@ const GLYPHS = {
   ftd: `<svg class="glyph g-ftd" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 .8 19.2 10 10 19.2.8 10Z"/></svg>`,
 };
 
-function shell({ title, description, assets, path, body, home = false }) {
+function shell({ title, description, assets, path, body, home = false, tool = false }) {
   const at = (id) => (home ? `#${id}` : `/#${id}`);
   return `<!doctype html>
 <html lang="en" data-base="${assets}">
@@ -27,18 +28,19 @@ function shell({ title, description, assets, path, body, home = false }) {
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="${SITE}/share.jpg">
+<meta property="og:image:alt" content="${TITLE}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="${assets}display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assets}text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets}styles.css">
-${home ? `<link rel="modulepreload" href="${assets}eeg.js"><link rel="modulepreload" href="${assets}trace.js">\n` : ""}<script type="module" src="${assets}app.js"></script>
+${home ? `<link rel="modulepreload" href="${assets}eeg.js"><link rel="modulepreload" href="${assets}trace.js">\n` : ""}<script type="module" src="${assets}app.js"></script>${tool ? `\n<script type="module" src="${assets}tool.js"></script>` : ""}
 </head>
 <body${home ? "" : ' class="reading"'}>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="bar"><div class="wrap">
 <a class="brand" href="/"${path === "/" ? ' aria-current="page"' : ""}><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 4h6l2-3 3 6 2-3h13M1 10h9l2-4 3 8 2-4h10M1 16h4l2-3 3 6 2-3h15"/></svg>Nineteen Wires</a>
-<nav aria-label="Main"><a href="${at("people")}">All 88 people</a><a href="${at("score")}">Scoreboard</a><a href="/how/"${path === "/how/" ? ' aria-current="page"' : ""}>How it works</a></nav>
+<nav aria-label="Main"><a href="/check/"${path === "/check/" ? ' aria-current="page"' : ""}>Check your numbers</a><a href="${at("people")}">All 88 people</a><a href="${at("score")}">Scoreboard</a><a href="/how/"${path === "/how/" ? ' aria-current="page"' : ""}>How it works</a></nav>
 </div></header>
 <main id="main">
 ${body}
@@ -68,22 +70,126 @@ function strokes(right, n, label, mark, fooled) {
   return `<figure class="strokes${fooled ? " fooled" : ""}"><svg viewBox="0 -8 600 62" preserveAspectRatio="none" role="img" aria-label="${label}">${bars}${line}</svg>${mark ? `<figcaption>${mark.words}</figcaption>` : ""}</figure>`;
 }
 
-const row = ({ right, n, title, text, mark, fooled }) => `<article class="score">
-<p class="big"><span data-count>${right}</span> <small>of ${n}</small></p>
+const finding = ({ big, small, title, text, side }) => `<article class="score">
+<p class="big">${big} <small>${small}</small></p>
 <div class="score-words"><h3>${title}</h3><p>${text}</p></div>
-${strokes(right, n, `${right} of ${n}`, mark, fooled)}
+${side}
 </article>`;
+
+const counted = (right, n) => ({ big: `<span data-count>${right}</span>`, small: `of ${n}` });
+
+// A bar with its number. With an id, the number is filled in by tool.js.
+const usual = "Usual test (windows shuffled):";
+const strict = "Strict test (people kept apart):";
+const bar = (words, kind, value) => `<div class="bar-row"><p><span>${words}</span> <b class="bar-number">${value}%</b></p><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="${kind}" width="${value}" height="10"/></svg></div>`;
+const liveBar = (id, words, kind) => `<div class="bar-row"><p><span>${words}</span> <b class="bar-number" id="${id}">–</b></p><div class="live-track" aria-hidden="true"><i class="${kind}" id="${id}-bar"></i></div></div>`;
+
+const coinFlips = (sampleBytes) => `<section class="coins" id="coins" aria-labelledby="coins-title" data-bytes="${sampleBytes}">
+<div class="wrap">
+<div class="grid heading">
+<h2 id="coins-title">I made up two groups with coin flips. The usual test still “found” them.</h2>
+<div class="intro"><p>${PIECES}</p><p>Here are 65 of the real people, 30 pieces each. Give every person a coin flip. The groups mean nothing, so an honest test should score about 50%, the same as guessing.</p></div>
+</div>
+<div class="grid coin-play">
+<div class="coin-side">
+<div class="coin-field" aria-hidden="true">${`<i class="coin"></i>`.repeat(65)}</div>
+<button class="main-button" id="flip" type="button">Flip the coins</button>
+<noscript><p>The coins need JavaScript turned on. The results of my own rounds are just below.</p></noscript>
+</div>
+<div class="coin-bars">
+${liveBar("flip-usual", usual, "wrongway")}
+${liveBar("flip-strict", strict, "rightway")}
+<progress id="flip-progress" max="1" value="0" aria-label="Running both tests" hidden></progress>
+<p class="flip-says" id="flip-says" aria-live="polite">Every press runs both tests again, right here in your browser, with new coins.</p>
+</div>
+</div>
+</div>
+</section>`;
+
+const checker = (n, bytes, alone) => {
+  const [h, h3] = alone ? ["h1", "h2"] : ["h2", "h3"];
+  const h4 = alone ? "h3" : "h4";
+  const sampleButton = (name, words, full) => `<button class="sample" type="button" data-sample="${name}" data-bytes="${bytes[name]}" data-name="${full}">${words}</button>`;
+  return `<section class="check" id="check" aria-labelledby="check-title"${alone ? ' data-alone="yes"' : ""}>
+<div class="wrap">
+<div class="grid heading">
+<${h} id="check-title">Check your own numbers</${h}>
+<div class="intro"><p>${PIECES}</p><p>${OWN_MODEL}</p></div>
+</div>
+<div class="grid tool">
+<div class="tool-in">
+<label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" disabled><b id="file-words">Getting the checker ready…</b><span class="mouse-only">or drop it here</span></label>
+<noscript><p>The checker needs JavaScript turned on.</p></noscript>
+<p class="promise">Your file stays on this device. The check runs inside your browser, and nothing is sent anywhere.</p>
+<${h3} class="small-title">No file? Use one of mine</${h3}>
+<div class="samples">
+${sampleButton("sample-windows", "Try it on my real brain-wave windows", "My real brain-wave windows")}
+${sampleButton("sample-second-dataset", "Try it on a second public dataset (Parkinson’s, 149 people)", "Second public dataset (Parkinson’s, 149 people)")}
+<p class="quiet">Second dataset, recorded with eyes open (my own data is eyes closed): “Rest eyes open” by Singh, Cole, Espinoza, Cavanagh and Narayanan, ${link(LINKS.second, "OpenNeuro ds004584, doi:10.18112/openneuro.ds004584.v1.0.0")}, free to use (CC0). It is the slowest one.</p>
+${sampleButton("sample-no-leak", "Try a made-up file with no leak", "Made-up file with no leak")}
+</div>
+<details class="shape"><summary>What should my file look like?</summary>
+<div class="table-box" tabindex="0" role="region" aria-label="What goes in each part of the file"><table><tbody><tr><th scope="row">Each row</th><td>one piece of a recording</td></tr><tr><th scope="row">Column 1</th><td>which person</td></tr><tr><th scope="row">Column 2</th><td>the group (two groups)</td></tr><tr><th scope="row">The rest</th><td>your numbers</td></tr></tbody></table></div>
+<p>It is a CSV file with column names on top, like this:</p>
+<div class="table-box" tabindex="0" role="region" aria-label="Example table"><table><thead><tr><th scope="col">person</th><th scope="col">label</th><th scope="col">slow</th><th scope="col">fast</th></tr></thead>
+<tbody><tr><td>p01</td><td>sick</td><td>0.42</td><td>0.11</td></tr><tr><td>p01</td><td>sick</td><td>0.39</td><td>0.14</td></tr><tr><td>p02</td><td>healthy</td><td>0.20</td><td>0.31</td></tr></tbody></table></div>
+<p>It needs at least 20 people and several rows for each. I use up to 6,000 rows and 400 number columns. If your file has more rows, I keep every second or third row (and so on) and tell you.</p>
+<p>Don’t put names in it. A code for each person is enough.</p>
+<p><a href="/data/sample-windows.csv" download>Download the sample</a></p>
+</details>
+</div>
+<div class="tool-out" id="tool-out">
+<p id="tool-empty" tabindex="-1">The answer shows up here, usually in a few seconds.</p>
+<div id="tool-running" hidden>
+<${h3} id="running-name"></${h3}>
+<p id="running-words"></p>
+<progress id="running-bar" max="1" value="0" aria-label="How far the check is"></progress>
+<button class="small-button" id="cancel" type="button">Cancel</button>
+</div>
+<div id="tool-problem" tabindex="-1" hidden>
+<${h3}>I can’t check this one yet</${h3}>
+<p id="problem-words"></p>
+</div>
+<div id="tool-result" hidden>
+<p class="result-name" id="result-name"></p>
+<${h3} id="verdict" tabindex="-1"></${h3}>
+<div class="pair">
+<${h4}>Coin-flip groups, where there is nothing real to find</${h4}>
+${liveBar("coin-usual", usual, "wrongway")}
+${liveBar("coin-strict", strict, "rightway")}
+<p class="quiet">Average of 5 rounds of coin flips. About 50% is what guessing gets.</p>
+</div>
+<div class="pair">
+<${h4}>Your real groups</${h4}>
+${liveBar("real-usual", usual, "wrongway")}
+${liveBar("real-strict", strict, "rightway")}
+<p class="quiet"><span id="gap"></span> <span id="guess"></span></p>
+</div>
+<div class="next"><${h4}>What do I do now?</${h4}><p>Test with people kept apart and report that number.</p></div>
+<div id="result-notes"></div>
+<p class="quiet" id="result-size"></p>
+<p class="quiet">“No problem found” can still be wrong. This uses one simple model, so a stronger model might recognize people from numbers this one can’t. It only looks for this one mistake.</p>
+</div>
+</div>
+</div>
+</div>
+</section>`;
+};
+
+const PIECES = "Each recording is cut into short pieces. Shuffling the pieces puts the same person on both sides of the test, so an AI can score well just by recognizing the person.";
+const OWN_MODEL = "It doesn’t run your model. It runs a simple model of its own on your numbers, two ways. If made-up coin-flip groups score high the usual way, a shuffled score on these numbers can’t be trusted, whatever model made it.";
 
 const lane = (group, name, n, says) => `<section class="lane" data-group="${group}" aria-label="${name}">
 <h3>${GLYPHS[group]}<span>${name}</span></h3><p>${says}</p>
 <div class="dots" role="group" aria-label="${n} people. Use the arrow keys to move."></div>
 </section>`;
 
-export function home(n, assets) {
+export function home(n, assets, bytes) {
   const him = `${n.him.age}-year-old man`;
   const body = `
 <section class="first" id="first">
 <div class="wrap grid first-words">
+<p class="first-link">A score that isn’t real ends up as a wrong answer about a person.</p>
 <h1>
 <span data-before>My AI is ${n.him.sure}% sure this man has Alzheimer’s.</span>
 <span data-after hidden id="answer" tabindex="-1">Frontotemporal dementia. <b>A different disease.</b></span>
@@ -97,7 +203,7 @@ export function home(n, assets) {
 <div data-after hidden>
 <p>My AI mostly measures how slow brain waves are. In these recordings, the people with his disease had slower waves too. So it was fooled.</p>
 <p>It takes ${link(LINKS.ftd, "3.6 years on average")} to get this diagnosis right. It is often mistaken for Alzheimer’s.</p>
-<a class="main-button" href="#people">Meet all ${n.people} people</a>
+<a class="main-button" href="#coins">See how a score can fool you</a>
 </div>
 <p class="quiet">${NOT}</p>
 </div>
@@ -110,11 +216,43 @@ export function home(n, assets) {
 </div>
 </section>
 
+${coinFlips(bytes["sample-windows"])}
+
+<section class="leak" id="leak" aria-labelledby="leak-title">
+<div class="wrap">
+<div class="grid heading">
+<h2 id="leak-title">It is not just these coins</h2>
+<p>The AI recognizes whose brain waves a piece came from. If the same person is in the training and the test, it already knows the answer for them. Even if the answer was a coin.</p>
+</div>
+<div class="grid sets">
+<div class="set"><h3>Dementia data, ${n.coins.own.people} people, eyes closed</h3><p class="quiet">Average of ${n.coins.own.rounds} rounds of coin flips</p>
+${bar(usual, "wrongway", n.coins.own.usual)}
+${bar(strict, "rightway", n.coins.own.strict)}
+<p class="quiet">The usual test gave ${n.coins.own.range[0]}% to ${n.coins.own.range[1]}%. A second kind of AI (logistic regression) got ${n.coins.logistic.usual}% and ${n.coins.logistic.strict}%.</p></div>
+<div class="set"><h3>Parkinson’s data, ${n.coins.second.people} people, eyes open</h3><p class="quiet">Average of ${n.coins.second.rounds} rounds of coin flips</p>
+${bar(usual, "wrongway", n.coins.second.usual)}
+${bar(strict, "rightway", n.coins.second.strict)}
+<p class="quiet">I ran the same check on a second dataset from different labs. The effect was bigger. ${link(LINKS.second, "OpenNeuro ds004584")}, CC0.</p></div>
+</div>
+<div class="grid sets real-labels">
+<div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
+<p>Alzheimer’s or healthy, ${n.leak.windows} single pieces of recording, 4 seconds each. My second kind of AI (nearest neighbor) got ${n.near.usual}% and ${n.near.strict}%.</p>
+<p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p></div>
+<div class="set">
+${bar("Usual test, same person in training and test:", "wrongway", n.leak.mixed)}
+${bar("Strict test, people kept apart:", "rightway", n.leak.apart)}
+<p class="quiet">My main score further down, ${n.accuracy.whole}%, is a different question: it scores whole people, and this ${n.leak.apart}% scores single pieces.</p></div>
+</div>
+</div>
+</section>
+
+${checker(n, bytes, false)}
+
 <section class="people" id="people" aria-labelledby="people-title">
 <div class="wrap">
 <div class="grid heading">
-<h2 id="people-title">${n.people} real people, and where my AI put each one</h2>
-<p>Each shape is one person. The color shows the real diagnosis. Tap anyone to see their brain waves.</p>
+<h2 id="people-title">Then I tested my own AI, with people kept apart</h2>
+<p>${n.people} real people, and where my AI put each one. Each shape is one person. The color shows the real diagnosis. Tap anyone to see their brain waves.</p>
 </div>
 <div class="filters" role="group" aria-label="Show">
 <button type="button" data-filter="all" aria-pressed="true">Everyone</button>
@@ -160,36 +298,28 @@ ${lane("healthy", "Healthy", n.groups.healthy, `${n.calls.healthy.healthy} calle
 <div class="wrap">
 <div class="grid heading">
 <h2 id="score-title">How good is it, honestly?</h2>
-<p>I wrote the test plan down before I saw any score. These are the first and only results. ${NOT}</p>
+<p>I wrote each test plan down before I saw its scores. Nothing was run again to get a better number. ${NOT}</p>
 </div>
-${row({ right: n.main.right, n: n.main.n, title: "Alzheimer’s or healthy?", text: `Each person was scored by a model that never saw them. The group is small, so the true score is probably between ${n.main.low}% and ${n.main.high}% (the 95% range). Here it always has to answer: 50% or more counts as Alzheimer’s.`, mark: { at: n.main.always, words: `The line: always saying “Alzheimer’s” gets ${n.main.always} of ${n.main.n}` } })}
-${row({ right: n.sure.right, n: n.sure.n, title: "When it is sure", text: `Same people, but now it may say “can’t tell”. It does that for the other ${n.sure.silent}.` })}
-${row({ right: n.one.right, n: n.one.n, title: "What one number gets", text: `That number is how slow the waves are. My AI uses 95 numbers, and it did not clearly beat this one.` })}
-${row({ right: n.ftd.flagged, n: n.ftd.n, title: "Fooled by the other disease", text: `People with frontotemporal dementia it puts on the Alzheimer’s side when it has to answer. (With “can’t tell” allowed, it is the ${n.calls.ftd.alzheimers} in the chart above.) Asked to tell the two diseases apart, it got ${n.versus.right} of ${n.versus.n}, the same as always guessing Alzheimer’s.`, fooled: true })}
-</div>
-</section>
-
-<section class="leak" id="leak" aria-labelledby="leak-title">
-<div class="wrap grid">
-<div class="leak-words">
-<h2 id="leak-title">The same kind of AI can look ${n.leak.gap} points better if you test it wrong</h2>
-<p>The mistake: putting the same person’s brain waves in both the training and the test. The AI gets to know the person, not the disease.</p>
-<p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p>
-</div>
-<div class="bars">
-<div><p class="bar-number">${n.leak.mixed}%</p><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="wrongway" width="${n.leak.mixed}" height="10"/></svg><p>Same person in training and test</p></div>
-<div><p class="bar-number">${n.leak.apart}%</p><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="rightway" width="${n.leak.apart}" height="10"/></svg><p>People kept apart, the honest way</p></div>
-<p class="quiet">This test scored ${n.leak.windows} single pieces of recording, 4 seconds each. The scores above are for whole people, so the two don’t compare.</p>
-</div>
+${finding({ big: `<span data-count>${n.coins.second.whole}</span>%`, small: "on coin flips", title: "The usual test is that easy to fool", text: `What the usual test gave an AI on the Parkinson’s data, for two groups I made up with coin flips. The strict test gave ${n.coins.second.strict}%.`, side: `<div class="beside"><p class="beside-number">${n.coins.own.whole}%</p><p>on my dementia data, same coin flips. The strict test gave ${n.coins.own.strict}%.</p></div>` })}
+${finding({ ...counted(n.ftd.flagged, n.ftd.n), title: "Fooled by the other disease", text: `People with frontotemporal dementia it puts on the Alzheimer’s side when it has to answer. (With “can’t tell” allowed, it is the ${n.calls.ftd.alzheimers} in the chart above.)`, side: strokes(n.ftd.flagged, n.ftd.n, `${n.ftd.flagged} of ${n.ftd.n}`, undefined, true) })}
+${finding({ ...counted(n.main.right, n.main.n), title: "Alzheimer’s or healthy, people kept apart", text: `One number, how slow the waves are, gets ${n.one.right}. My AI uses 95 numbers and did not clearly beat it.`, side: strokes(n.main.right, n.main.n, `${n.main.right} of ${n.main.n}`, { at: n.main.always, words: `The line: always saying “Alzheimer’s” gets ${n.main.always} of ${n.main.n}` }) })}
+<h3 class="all-title">All the numbers</h3>
+<ul class="all">
+<li><b>${n.main.low}% to ${n.main.high}%</b><span>The group is small, so the true score behind ${n.main.right} of ${n.main.n} is probably in this range (the 95% range).</span></li>
+<li><b>${n.sure.right} of ${n.sure.n}</b><span>Right when it may say “can’t tell”. It says that for the other ${n.sure.silent}.</span></li>
+<li><b>${n.versus.right} of ${n.versus.n}</b><span>Right when asked to tell Alzheimer’s and frontotemporal dementia apart. Always guessing Alzheimer’s gets the same.</span></li>
+<li><b>${n.place.right} of ${n.place.n}</b><span>I then looked at WHERE the slow waves are, front against back. It did not help: ${n.place.right} of ${n.place.n}, and it caught ${n.place.caught} people with frontotemporal dementia. This was a second look after the first results.</span></li>
+<li><b>${n.second.usual}%, then ${n.second.strict}%</b><span>Parkinson’s or not, on the second dataset: usual test, then strict test. Always saying Parkinson’s gets ${n.second.always}% (${n.second.sick} of ${n.second.people}), so with people kept apart this simple model did not beat guessing.</span></li>
+</ul>
 </div>
 </section>
 
 <section class="who" id="who" aria-labelledby="who-title">
 <div class="wrap grid">
-<h2 id="who-title">75% of people with dementia are not diagnosed</h2>
+<h2 id="who-title">Who this is for</h2>
 <div class="who-words">
-<p>That is ${link(LINKS.undiagnosed, "75% of 55 million people")} around the world. A brain-wave test is a routine hospital test. So could AI use it to help find dementia sooner?</p>
-<p>That is why I built this. My honest answer today is: not yet. This page is for anyone who hears “AI can spot dementia” and wants to see what that really means, one person at a time.</p>
+<p>You just got a high score from a brain-wave AI, or you are reading a paper that did, and you want to know if you can trust it. <a href="#check">Check the numbers</a> it learned from first.</p>
+<p>It matters because of the patient at the end. ${link(LINKS.undiagnosed, "75% of 55 million people")} with dementia around the world are not diagnosed, and a brain-wave test is a routine hospital test. So could AI use it to help find dementia sooner? My honest answer today is: not yet.</p>
 </div>
 <div class="who-limits">
 <h3>What this is not</h3>
@@ -204,21 +334,39 @@ ${row({ right: n.ftd.flagged, n: n.ftd.n, title: "Fooled by the other disease", 
 </section>
 ${Object.entries(GLYPHS).map(([g, svg]) => `<template id="glyph-${g}">${svg}</template>`).join("\n")}`;
   return shell({
-    title: "Nineteen Wires: what AI can and can’t tell from brain waves",
-    description: `My AI is ${n.him.sure}% sure a real ${him} has Alzheimer’s. He doesn’t. See the brain waves of ${n.people} real people and where the AI gets it wrong.`,
-    assets, path: "/", body, home: true,
+    title: TITLE,
+    description: `An AI scored ${n.coins.second.whole}% on groups I made up with coin flips. Check your own brain-wave numbers in your browser, and see where my AI gets ${n.people} real people wrong.`,
+    assets, path: "/", body, home: true, tool: true,
   });
+}
+
+export function check(n, assets, bytes) {
+  return shell({ title: "Check your own numbers | Nineteen Wires", description: "Can your brain-wave numbers recognize people? Then a shuffled test score on them can’t be trusted. Check in your browser. Your file stays on your device.", assets, path: "/check/", body: checker(n, bytes, true), tool: true });
 }
 
 export function how(n, assets, model) {
   const strength = model.C.toFixed(1);
   const body = `<article class="wrap page">
 <h1>How it works</h1>
-<p class="lead">One hospital, ${n.people} people, 95 numbers each, and a test plan I wrote before I saw any score.</p>
+<p class="lead">Nineteen Wires is a trust test for brain-wave AI. Here is what the checker does, how I tested my own AI, and what is weak about both.</p>
+
+<h2>The checker</h2>
+<p>Many brain-wave AIs learn from short pieces of recordings, with many pieces from each person. The usual test shuffles all the pieces and hides some of them. The hidden pieces then come from people the AI has already seen, so it can score high by recognizing the person. The strict test hides whole people.</p>
+<p><a href="/check/">The checker</a> doesn’t run your model. It runs a simple model of its own on your numbers, both ways. Then it gives every person a coin flip instead of their real group and runs both again. Coin flips mean nothing, so any score well above 50% is the AI recognizing people.</p>
+<ul>
+<li>The model is the simplest there is: it finds the most similar row it was trained on and copies that row’s group (nearest neighbor). All columns are put on the same scale first, using the training rows only.</li>
+<li>Both tests use 10 rounds. In each round, one tenth of the rows, or of the people, is hidden.</li>
+<li>The checker uses 5 fixed sets of coin flips, so the same file always gives the same answer. The coins on the first page are new every time you press the button.</li>
+<li>If the usual test averages 60% or more on coin flips, it says your numbers can recognize people. I fixed that rule in advance.</li>
+<li>It uses at most 6,000 rows and 400 number columns.</li>
+</ul>
+<p>I also wrote the same maths in Python. The browser gives the same answers on all three sample files, to 4 decimals. A low coin-flip score does not prove a test is sound: a different AI, or a different mistake, could still fool it.</p>
 
 <h2>The people</h2>
-<p>The recordings come from ${n.people} people at AHEPA General University Hospital of Thessaloniki in Greece: ${n.groups.alzheimers} with Alzheimer’s disease, ${n.groups.ftd} with frontotemporal dementia, and ${n.groups.healthy} healthy people. They are ${n.ageMin} to ${n.ageMax} years old. Each person sat with their eyes closed and wore 19 small wires on the scalp.</p>
+<p>My own AI learned from one hospital, ${n.people} people, 95 numbers each. The recordings come from ${n.people} people at AHEPA General University Hospital of Thessaloniki in Greece: ${n.groups.alzheimers} with Alzheimer’s disease, ${n.groups.ftd} with frontotemporal dementia, and ${n.groups.healthy} healthy people. They are ${n.ageMin} to ${n.ageMax} years old. Each person sat with their eyes closed and wore 19 small wires on the scalp.</p>
 <p>The hospital’s team published the recordings for anyone to use: ${link(LINKS.data, "Miltiadous and others, “A Dataset of Scalp EEG Recordings of Alzheimer’s Disease, Frontotemporal Dementia and Healthy Subjects from Routine EEG”, Data, 2023")}. The files are ${link(LINKS.openneuro, "ds004504 on OpenNeuro")}, version 1.0.9. I used their cleaned recordings. They have also written ${link(LINKS.review, "a review of papers that use this data")}.</p>
+<h3>The second dataset</h3>
+<p>I also ran the checker on “Rest eyes open”, by Arun Singh, Rachel Cole, Arturo Espinoza, Jim Cavanagh and Nandakumar Narayanan: ${link(LINKS.second, "ds004584 on OpenNeuro, version 1.0.0, doi:10.18112/openneuro.ds004584.v1.0.0")}, free for anyone to use (CC0). It has ${n.second.people} people: ${n.second.sick} with Parkinson’s disease and ${n.second.people - n.second.sick} without. I used the raw recordings with no cleaning, 30 pieces per person, ${n.second.rows} rows in all. These people had their eyes open. In the dementia data, eyes were closed. One of the 19 wires (Pz) is not in this dataset, so each row has 90 numbers.</p>
 
 <h2>What my AI looks at</h2>
 <p>Brain waves come in speeds. I split each recording into 4-second pieces. For each wire, I measured how much of the signal sits in each of five speeds, from very slow to very fast. Then I took the middle value over all the pieces.</p>
@@ -237,8 +385,19 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I wrote the plan and saved it with a time stamp before I ran any score. <a href="/open-data/PLAN.md">Read the plan</a> and <a href="/open-data/PLAN-commit-log.txt">its time stamp</a>. The plan was committed at 22:30 UTC on December 26, 2026, before the scores file existed. Anyone can check with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.</p>
+<p>I ran four tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips.</p>
+<div class="table-box" tabindex="0" role="region" aria-label="Plans and scores"><table>
+<caption>When each plan and its scores were saved (UTC, December 26 and 27, 2026)</caption>
+<thead><tr><th scope="col">Test</th><th scope="col">Plan</th><th scope="col">Scores</th></tr></thead>
+<tbody>
+<tr><td><a href="/open-data/PLAN.md">1. Alzheimer’s or healthy</a></td><td>Dec 26, 22:30</td><td>after the plan</td></tr>
+<tr><td><a href="/open-data/PLAN-2.md">2. Front against back</a></td><td>Dec 27, 02:00</td><td>Dec 27, 02:01</td></tr>
+<tr><td><a href="/open-data/PLAN-3.md">3. Coin flips</a></td><td>Dec 27, 02:01</td><td>Dec 27, 02:13</td></tr>
+<tr><td><a href="/open-data/PLAN-4.md">4. Second dataset</a></td><td>Dec 27, 02:25</td><td>Dec 27, 02:26</td></tr>
+</tbody></table></div>
+<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
+<p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
 
 <h2>Why it gets fooled</h2>
 <p>Slower brain waves are a ${link(LINKS.slowing, "known sign of Alzheimer’s")}. In these recordings, the people with frontotemporal dementia had slower waves too. The middle person’s slow-wave number was ${n.middle.healthy} in the healthy group, ${n.middle.alzheimers} with Alzheimer’s and ${n.middle.ftd} with frontotemporal dementia. That is only what I measured here. The same review says this test usually looks normal in frontotemporal dementia.</p>
@@ -250,7 +409,8 @@ export function how(n, assets, model) {
 <h2>What is weak about this</h2>
 <ul>
 <li>The group is small: ${n.people} people.</li>
-<li>They all come from one hospital, so it may do worse somewhere else.</li>
+<li>They all come from one hospital, so my AI may do worse somewhere else. The second dataset only tested the checker, not my AI.</li>
+<li>The checker looks for one mistake with one simple model.</li>
 <li>There is one recording per person.</li>
 <li>The recordings were already cleaned. Raw ones are messier.</li>
 <li>Every healthy person here got a perfect 30 on the memory test. Real clinics see people in between, and that is harder.</li>
@@ -260,17 +420,20 @@ export function how(n, assets, model) {
 <h2>What I want to do next</h2>
 <ul>
 <li>Test it, unchanged, on people from a second hospital.</li>
-<li>Look for signs that are special to frontotemporal dementia, not just slow waves.</li>
+<li>Look for signs that are special to frontotemporal dementia. Front against back did not work.</li>
 </ul>
 
 <h2 id="files">All the files</h2>
 <ul>
-<li><a href="/open-data/PLAN.md">The test plan</a> and <a href="/open-data/PLAN-commit-log.txt">when it was saved</a></li>
-<li><a href="/open-data/plan-history.bundle" download>The plan’s full history</a>, a git bundle</li>
+<li>The four test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a> and <a href="/open-data/PLAN-4.md">4</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
+<li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
-<li><a href="/open-data/score.py">Script that trains and scores</a></li>
+<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a> and <a href="/open-data/run4.py">test 4</a></li>
+<li><a href="/open-data/tool_ref.py">The checker’s maths in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
-<li><a href="/open-data/scores-v1.json">Raw scores for every person</a></li>
+<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a> and <a href="/open-data/scores-v4.json">test 4</a></li>
+<li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>
+<li>The answers the checker must give: <a href="/data/sample-reference.json">real windows</a>, <a href="/data/sample-second-dataset-reference.json">second dataset</a> and <a href="/data/sample-no-leak-reference.json">made-up file</a></li>
 <li><a href="/data/people.json">The ${n.people} people</a>, <a href="/data/scores.json">the scores</a> and <a href="/data/model.json">the model’s weights</a></li>
 </ul>
 </article>`;
@@ -284,12 +447,14 @@ export function privacy(n, assets) {
 <h2>You</h2>
 <ul>
 <li>There are no accounts, no cookies, no ads and no visitor tracking.</li>
-<li>There is nothing to type in. The person you tap is worked out on your device and is not sent to me.</li>
+<li>If you check a file, your browser reads it on your device. The file, its name and the answer are not sent anywhere and not saved. They are gone when you close or reload the page.</li>
+<li>The person you tap is worked out on your device and is not sent to me.</li>
 <li>Your browser keeps a copy of this site so it works with the network off. You can remove it by clearing this site’s data in your browser settings.</li>
 <li>The person you are looking at appears in the page address, so you can share it. If you reload, come back to, or share that address, the company that hosts this site can see it, the way any website host can see which page was asked for and from what internet address.</li>
 </ul>
 <h2>The ${n.people} people in the recordings</h2>
 <p>Their recordings are public research data. The hospital team removed names and released the files under CC0, which means anyone may use them. I show only what the team published (age, sex, diagnosis and brain waves) plus my AI’s answer.</p>
+<p>The checker’s second sample comes from another public dataset under CC0, ${link(LINKS.second, "OpenNeuro ds004584")}. It holds numbers worked out from the recordings, a code for each person and their group.</p>
 <p>Source: ${link(LINKS.data, "Miltiadous and others, Data, 2023")}, ${link(LINKS.openneuro, "OpenNeuro ds004504")}.</p>
 <p>Please be kind with them. These are real patients. Do not try to find out who they are.</p>
 <p class="quiet">Last changed December 26, 2026.</p>

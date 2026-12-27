@@ -1,6 +1,6 @@
-// Every number on the site is worked out here from data/scores.json and data/people.json.
+// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2 to v4.json.
 // The few outside numbers come from SOURCES.md, with their links.
-export function numbers(scores, people) {
+export function numbers(scores, people, { v2, v3, v4 }) {
   const a = scores.A_vs_C;
   const f = scores.A_vs_F;
   const right = a.confusion.pos_called_pos + a.confusion.neg_called_neg;
@@ -12,6 +12,10 @@ export function numbers(scores, people) {
     const l = inGroup(g).map((p) => p.theta_alpha_ratio).sort((a, b) => a - b);
     return ((l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2).toFixed(1);
   };
+  const p1 = (x) => (x * 100 + 1e-9).toFixed(1); // 0.7415 -> "74.2"
+  const pair = (usual, strict) => ({ usual: p1(usual), strict: p1(strict) });
+  const range = (m, key) => [p1(m[`${key}_min`]), p1(m[`${key}_max`])];
+  const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const calls = (g) => Object.fromEntries(["alzheimers", "cant_tell", "healthy"].map((c) => [c, inGroup(g).filter((p) => p.call === c).length]));
   return {
     people: people.length,
@@ -26,6 +30,15 @@ export function numbers(scores, people) {
     ftd: { flagged: scores.F_scored_by_A_vs_C.called_alz, n: scores.F_scored_by_A_vs_C.n },
     versus: { right: f.confusion.pos_called_pos + f.confusion.neg_called_neg, n: f.n, always: f.n_pos },
     middle: { alzheimers: middle("alzheimers"), healthy: middle("healthy"), ftd: middle("ftd") },
+    coins: {
+      own: { ...pair(near.shuffled_mean, near.by_person_mean), range: range(near, "shuffled"), rounds: v3.repeats, people: v3.people, windows: v3.windows.toLocaleString("en-US"), whole: pct(near.shuffled_mean) },
+      logistic: pair(logistic.shuffled_mean, logistic.by_person_mean),
+      second: { ...pair(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person), rounds: v4.coin_flip.length, people: v4.people, whole: pct(v4.coin_flip_mean.shuffled) },
+    },
+    near: pair(v3.real_labels_nearest_neighbor.shuffled, v3.real_labels_nearest_neighbor.by_person),
+    second: { ...pair(v4.real.shuffled, v4.real.by_person), people: v4.people, rows: v4.rows.toLocaleString("en-US"), sick: 100, always: p1(100 / v4.people) }, // 100 with Parkinson's: SOURCES.md
+    place: { right: v2.ten_numbers.right, n: v2.ten_numbers.n, caught: v2.ten_numbers.ftd_caught },
+    accuracy: { whole: p1(right / a.n) },
     leak: { mixed: (scores.leak.shuffled_windows_acc * 100).toFixed(1), apart: (scores.leak.by_person_acc * 100).toFixed(1), windows: scores.leak.windows.toLocaleString("en-US"),
       gap: ((scores.leak.shuffled_windows_acc - scores.leak.by_person_acc) * 100).toFixed(1) },
   };
@@ -38,5 +51,6 @@ export const LINKS = {
   leak: "https://doi.org/10.3389/fnins.2024.1373515",
   data: "https://doi.org/10.3390/data8060095",
   openneuro: "https://openneuro.org/datasets/ds004504",
+  second: "https://doi.org/10.18112/openneuro.ds004584.v1.0.0",
   review: "https://doi.org/10.1007/s11571-026-10464-w",
 };

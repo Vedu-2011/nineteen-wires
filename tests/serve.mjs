@@ -5,7 +5,7 @@ import { extname, join, normalize } from "node:path";
 import { gzipSync } from "node:zlib";
 const root = join(import.meta.dirname, "../dist");
 const config = JSON.parse(readFileSync(join(import.meta.dirname, "../vercel.json")));
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".txt": "text/plain", ".md": "text/plain", ".py": "text/plain" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".txt": "text/plain", ".csv": "text/csv", ".md": "text/plain", ".py": "text/plain" };
 const port = Number(process.argv[2] || 3017);
 createServer((req, res) => {
   let path = "/unreadable"; // an address that can't be read gets the not-found page

@@ -121,6 +121,6 @@ test("a row order that keeps people apart by accident is noticed", async () => {
   assert.equal(got.mixed, 0);
 });
 
-test("percent1 rounds the written-down 4 decimals, halves up", () => {
-  assert.deepEqual([0.9065, 0.90649, 0.7415, 0.66, 0.5, 1, 0].map(percent1), ["90.7", "90.7", "74.2", "66.0", "50.0", "100.0", "0.0"]);
+test("percent1 rounds once, halves up", () => {
+  assert.deepEqual([0.9065, 0.90649, 48 / 65, 0.7415, 0.5575, 0.66, 0.5, 1, 0].map(percent1), ["90.7", "90.6", "73.8", "74.2", "55.8", "66.0", "50.0", "100.0", "0.0"]);
 });

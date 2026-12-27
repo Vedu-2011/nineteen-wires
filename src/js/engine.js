@@ -144,7 +144,7 @@ export async function readTable(blob, pause = async () => {}) {
   if (names.length < 2 && labels.size === 2) throw new FileProblem(`This file has ${total.toLocaleString("en-US")} rows, so I kept 1 row in every ${keepEvery}, and that left only 1 group. Put the rows in a different order, or use at most ${MAX_ROWS.toLocaleString("en-US")} rows.`);
   if (names.length < 2) throw new FileProblem("The second column has only 1 group. I need exactly 2 different groups to compare.");
   if (people.size < MIN_PEOPLE) throw new FileProblem(`This file has ${people.size} ${people.size === 1 ? "person" : "people"}. That is too few people to keep apart fairly. I need at least ${MIN_PEOPLE}.${keepEvery > 1 ? ` (I kept 1 row in every ${keepEvery}, because the file is long.)` : ""}`);
-  return { X, n, d, person, people: people.size, labels: names.map(short), y: Uint8Array.from(label, (l) => names.indexOf(l)), total, keepEvery };
+  return { X, n, d, person, people: people.size, labels: names.map(short), y: Uint8Array.from(label, (l) => names.indexOf(l)), total, keepEvery, headerIsNumbers: header.slice(2).every((c) => NUMBER.test(c)) };
 }
 
 export const shuffledFold = (table) => Uint8Array.from({ length: table.n }, (_, i) => i % FOLDS);
@@ -213,7 +213,8 @@ export function score(found, y) {
 /** The fixed coin flips of the spec: person k, repeat r. */
 export const coin = (k, r) => ((Math.imul(k, 2654435761) + Math.imul(r, 40503)) >>> 7) & 1;
 
-const average = (list) => list.reduce((s, v) => s + v, 0) / list.length;
+// Kept to 4 decimals, as the reference answers are written down, so the site never shows two versions of one average.
+const average = (list) => Math.round((list.reduce((s, v) => s + v, 0) / list.length) * 1e4) / 1e4;
 
 // Runs a counting generator to its end, pausing about every 50 milliseconds.
 async function run(work, pause, share) {
@@ -251,7 +252,7 @@ export async function check(table, pause = async () => {}) {
   return {
     rows: n, people, features: table.d, labels: table.labels, total: table.total, keepEvery: table.keepEvery,
     real: both(y), coin_flip: flips, coin_flip_mean: mean,
-    mixed: mixed / n, bigger_group: Math.max(ones, n - ones) / n, leak: mean.shuffled >= 0.6,
+    header_is_numbers: table.headerIsNumbers, mixed: mixed / n, bigger_group: Math.max(ones, n - ones) / n, leak: mean.shuffled >= 0.6,
   };
 }
 
@@ -262,5 +263,5 @@ export async function flip(table, coins, pause = async () => {}) {
   return { shuffled: score(shuffled, labels), by_person: score(byPerson, labels) };
 }
 
-/** 0.7415 -> "74.2". Rounded to 4 decimals first, the way the reference answers are written down. */
-export const percent1 = (share) => (Math.round(Math.round(share * 1e4) / 10) / 10).toFixed(1);
+/** 0.7415 -> "74.2". The tiny extra makes an exact half round up. */
+export const percent1 = (share) => (share * 100 + 1e-9).toFixed(1);

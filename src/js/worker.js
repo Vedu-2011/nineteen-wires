@@ -25,6 +25,7 @@ onmessage = async ({ data }) => {
   } catch (error) {
     if (error instanceof Stopped) return;
     if (error instanceof FileProblem) return tell({ problem: error.message });
+    if (error instanceof DOMException) return tell({ problem: "Your browser could not read this. Pick one CSV file, not a folder. If the file is open or was moved, pick it again." });
     tell({ broken: true });
   }
 };
