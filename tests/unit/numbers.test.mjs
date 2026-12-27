@@ -126,6 +126,8 @@ test("the plans were written before their scores, one was stopped, and /how/ giv
   has(read("README.md"), `| Dec 27, ${second("Plan 7:")} | Dec 27, ${second("Run 7 scores")}, part withdrawn |`);
   has(how, "I ran seven tests (1, 2, 3, 4, 6, 7 and 8), and saved a plan with a time stamp before the scores of each one.");
   for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /(four|five|six) (test plans|tests|runs)/i);
+  has(how, "The first test’s scores were only added to that history later, with test 8");
+  for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /not in that history/);
 });
 
 test("who is this: every number is from the counts in scores-v6-counts.json, on the home page, /how/, README and SOURCES", () => {
@@ -161,19 +163,29 @@ test("is it just muscle: the chart, the table and the words match scores-v8.json
   for (const [, width, value] of bars) assert.ok(Math.abs(width - value / 0.8) < 0.01, `bar for ${value}%`);
   const labels = [...read("dist/index.html").matchAll(/<svg class="name-bar"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(labels).size, 12, "each bar has its own name for screen readers");
+  // Each name has to sit beside its own number: on the chart, for screen readers and in the three tables.
+  const names = [["Everything", "all bands, all wires"], ["No gamma", "all wires"], ["No gamma or beta", "all wires"], ["No gamma", "no edge wires"], ["No gamma or beta", "no edge wires"], ["No gamma or beta", "no edge or back wires"]];
+  assert.deepEqual(labels, names.flatMap(([a, b], i) => [`${a}, ${b}, dementia data: ${share(cuts[i][0])}%`, `${a}, ${b}, Parkinson’s data: ${share(cuts[i][1])}%`]));
+  names.forEach(([a, b], i) => has(home, `${a} ${b} ${share(cuts[i][0])}% ${share(cuts[i][1])}%`));
+  const rows = ["Everything (test 6)", "No gamma, all wires", "No gamma or beta, all wires", "No gamma, no edge wires", "No gamma or beta, no edge wires", "No gamma or beta, no edge wires, no back wires"];
+  rows.forEach((name, i) => {
+    has(how, `${name} ${cuts[i].map((c) => `${share(c)}% ${c.right} of ${c.total}`).join(" ")}`);
+    for (const f of ["README.md", "SOURCES.md"]) has(read(f), `| ${name} | ${cuts[i].map((c) => `${share(c)}% (${c.right} of ${c.total})`).join(" | ")} |`);
+  });
+  // The edge wires on the page are the ones score8.py takes out.
+  const edge = new Set(read("open-data/score8.py").match(/EDGE\s*=\s*[{\[(]([^}\])]*)/)[1].match(/\w+/g));
+  const listed = how.match(/Edge wires, taken out: (.*?)\. The second dataset calls the last four (.*?)\./);
+  assert.deepEqual(new Set(`${listed[1]} ${listed[2]}`.match(/\b[A-Z][a-z]?\d\b/g)), edge);
   const last = cuts.at(-1).map((c) => `${share(c)}%`);
   const words = `So I took out where muscle is strongest: the two fast bands, and the wires at the forehead, temples, jaw and back of the head. I worked the shares out again from only the slow bands, so no fast power was left in the numbers. What stayed was much weaker but still far above guessing: ${last[0]} of the time out of ${v8.dementia.people} people (guessing 1.1%) and ${last[1]} out of ${v8.parkinsons.people} (guessing 0.7%). That is about 8 and 31 times guessing.`;
-  assert.deepEqual([9.7 / 1.14, 20.6 / 0.67].map(Math.floor), [8, 30]); // 8.5 and 30.7, said as "about 8 and 31"
+  const times = cuts.at(-1).map((c, i) => (c.right / c.total) * [v8.dementia, v8.parkinsons][i].people);
+  [8, 31].forEach((said, i) => assert.ok(Math.abs(times[i] - said) < 0.6, `about ${said}: ${times[i]}`)); // 8.5 and 30.7
   for (const page of [home, how, read("README.md").replaceAll("'", "’")]) {
     has(page, words);
     has(page, "Slow signals can still carry some muscle and eye movement, so this can’t prove what is brain. It shows the person is still recognizable after the most muscle-prone parts are gone.");
     has(page, "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.");
   }
   for (const page of [home, how]) for (const x of ["27.6%", "49.3%"]) has(page, x);
-  for (const r of cuts) {
-    has(how, r.map((c) => `${share(c)}% ${c.right} of ${c.total}`).join(" "));
-    for (const f of ["README.md", "SOURCES.md"]) has(read(f), `| ${r.map((c) => `${share(c)}% (${c.right} of ${c.total})`).join(" | ")} |`);
-  }
   for (const set of [v8.dementia, v8.parkinsons]) has(how, `(${set.core_wires.length}): ${set.core_wires.join(", ")}.`);
   const html = read("dist/index.html");
   for (const [id, words] of [["bands", "All five rhythm bands"], ["models", "Three kinds of model, same result"]]) {

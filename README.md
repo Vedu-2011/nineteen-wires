@@ -60,7 +60,7 @@ I ran seven tests (1, 2, 3, 4, 6, 7 and 8) and wrote each plan before I saw its 
 
 | Test | Plan saved | Scores saved |
 |---|---|---|
-| 1. Alzheimer's or healthy (`PLAN.md`) | Dec 26, 22:30 | after the plan, not in that history |
+| 1. Alzheimer's or healthy (`PLAN.md`) | Dec 26, 22:30 | after the plan; only added to that history with test 8 |
 | 2. Front against back (`PLAN-2.md`) | Dec 27, 02:00 | Dec 27, 02:01 |
 | 3. Coin flips (`PLAN-3.md`) | Dec 27, 02:01 | Dec 27, 02:13 |
 | 4. Second dataset (`PLAN-4.md`) | Dec 27, 02:25 | Dec 27, 02:26 |
