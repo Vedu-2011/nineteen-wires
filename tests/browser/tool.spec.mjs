@@ -40,7 +40,7 @@ for (const path of ["/", "/check/"]) test(`${path} says what the tool really doe
     await expect(page.locator("#coins").getByText(PIECES)).toBeVisible();
     await expect(page.getByRole("heading", { name: /Parkinson’s data, 149 people, eyes open/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Dementia data, 88 people, eyes closed/ })).toBeVisible();
-    const order = await page.evaluate(() => ["first", "coins", "leak", "check", "people", "score", "who"].map((id) => document.getElementById(id).getBoundingClientRect().top));
+    const order = await page.evaluate(() => ["first", "coins", "leak", "named", "check", "people", "score", "who"].map((id) => document.getElementById(id).getBoundingClientRect().top));
     expect(order).toEqual([...order].sort((a, b) => a - b));
   }
   for (const each of ["/", "/check/", "/how/", "/privacy/", "/404.html"]) {
@@ -51,10 +51,10 @@ for (const path of ["/", "/check/"]) test(`${path} says what the tool really doe
 
 test("all three samples show the reference answers", async ({ page }) => {
   await openCheck(page);
-  for (const [name, ref, verdict] of [
-    ["sample-windows", "sample", "These numbers can recognize people. A shuffled test on them can’t be trusted."],
-    ["sample-no-leak", "sample-no-leak", "I found no strong sign of person leak in this file."],
-    ["sample-second-dataset", "sample-second-dataset", "These numbers can recognize people. A shuffled test on them can’t be trusted."],
+  for (const [name, ref, named, verdict] of [
+    ["sample-windows", "sample", ["26.3", "1.5"], "These numbers can recognize people. A shuffled test on them can’t be trusted."],
+    ["sample-no-leak", "sample-no-leak", ["3.1", "1.7"], "I found no strong sign of person leak in this file."],
+    ["sample-second-dataset", "sample-second-dataset", ["64.3", "0.7"], "These numbers can recognize people. A shuffled test on them can’t be trusted."],
   ]) {
     const start = Date.now();
     await page.locator(`[data-sample="${name}"]`).click();
@@ -65,6 +65,8 @@ test("all three samples show the reference answers", async ({ page }) => {
     expect(await onScreen(page)).toEqual(fromReference(want));
     await expect(page.locator("#verdict")).toHaveText(verdict);
     await expect(page.locator("#verdict")).toBeFocused();
+    await expect(page.locator("#who-says")).toHaveText(`From one row, it named the right person ${named[0]}% of the time. Guessing gets ${named[1]}%.`);
+    await expect(page.getByText("High here means your numbers carry who the person is. That is what a shuffled test can score on.")).toBeVisible();
     await expect(page.locator("#result-size")).toContainText(`${want.rows.toLocaleString("en-US")} rows, ${want.people} people, ${want.features} number columns`);
     await expect(page.locator("#tool-result").getByText(WARNING)).toBeVisible();
     await expect(page.locator("#tool-result").getByText("Test with people kept apart and report that number.")).toBeVisible();
@@ -208,14 +210,15 @@ test("clicking a sample while a file runs never shows the file's answer under th
 test("a file the check does not fit gets no verdict, and the reason is right under it", async ({ page }) => {
   await openCheck(page);
   const noise = (i) => `${(i * 7919) % 101},${(i * 104729) % 97}`;
-  for (const [name, text, reason] of [
-    ["one-row.csv", rows(60, (i) => `p${i},${i % 2 ? "a" : "b"},${noise(i)}`), "never had the same person in training and test"],
-    ["both.csv", rows(600, (i) => `p${Math.floor(i / 20)},${i % 2 ? "off" : "on"},${Math.floor(i / 20)}.${i % 7},${i % 5}`), "30 people have rows in both groups."],
+  for (const [name, text, reason, named] of [
+    ["one-row.csv", rows(60, (i) => `p${i},${i % 2 ? "a" : "b"},${noise(i)}`), "never had the same person in training and test", "I can’t tell. This needs at least 2 rows from a person."],
+    ["both.csv", rows(600, (i) => `p${Math.floor(i / 20)},${i % 2 ? "off" : "on"},${Math.floor(i / 20)}.${i % 7},${i % 5}`), "30 people have rows in both groups.", /^From one row, it named the right person \d+\.\d% of the time\. Guessing gets 3\.3%\.$/],
   ]) {
     await page.locator("#file").setInputFiles(file(name, text));
     await expect(page.locator("#result-name")).toHaveText(name, LONG);
     await expect(page.locator("#verdict")).toHaveText("I can’t tell with this file.");
     await expect(page.locator("#result-notes")).toContainText(reason);
+    await expect(page.locator("#who-says")).toHaveText(named);
     await expect(page.locator("#verdict + #result-notes")).toBeVisible();
     await expect(page.locator("#tool-result").getByText(WARNING)).toBeVisible();
   }

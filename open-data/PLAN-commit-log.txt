@@ -1,3 +1,7 @@
+24b7526 2026-12-27T07:33:25+00:00 Run 6 scores: person recognition by band/region; random forest and logistic regression on coin flips
+302571a 2026-12-27T07:17:55+00:00 Plan 6: person recognition by band and region; more models on coin flips (before scores)
+c3148d7 2026-12-27T07:09:07+00:00 Plan 5 stopped: the dataset's authors already published the count; quotes saved
+6cb48ad 2026-12-27T07:08:18+00:00 Plan 5: paper count, written before labeling
 f982340 2026-12-27T02:26:52+00:00 Fourth run scores
 3722591 2026-12-27T02:25:37+00:00 Fourth run plan (second dataset), before its scores
 02ede48 2026-12-27T02:13:54+00:00 Third run scores

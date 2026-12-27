@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readTable, check, flip, coin, percent1, nearest, shuffledFold, FileProblem } from "../../src/js/engine.js";
+import { readTable, check, nameThePerson, flip, coin, percent1, nearest, shuffledFold, FileProblem } from "../../src/js/engine.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url));
 const four = (x) => Math.round(x * 1e4) / 1e4;
@@ -26,6 +26,40 @@ for (const name of ["sample", "sample-no-leak", "sample-second-dataset"]) {
     assert.equal(got.mixed, 1);
   });
 }
+
+// Counts from the spec (TOOL-SPEC.md, third readout). They must match exactly.
+for (const [name, right, tested, share, guess] of [["sample-windows", 205, 780, "26.3", "1.5"], ["sample-no-leak", 15, 480, "3.1", "1.7"], ["sample-second-dataset", 1149, 1788, "64.3", "0.7"]]) {
+  test(`naming the person: ${name}.csv gives ${right} of ${tested}`, async () => {
+    const got = await nameThePerson(await readTable(csv(read(`data/${name}.csv`))));
+    assert.deepEqual([got.right, got.tested, percent1(got.share), percent1(got.guess), got.rough], [right, tested, share, guess, false]);
+  });
+}
+
+test("naming the person, worked out a slow second way on messy rows (mixed order, few rows, a flat column, exact ties)", async () => {
+  const sizes = Array.from({ length: 24 }, (_, k) => 1 + (k * 5) % 9);
+  const list = [];
+  for (let turn = 0; turn < 9; turn++) sizes.forEach((s, k) => { if (turn < s) list.push([k, (k * 3 + turn) % 4, 7, (k * turn) % 3]); });
+  const got = await check(await readTable(csv(`who,group,x,flat,z\n${list.map(([k, ...v]) => `p${k},${k % 2 ? "a" : "b"},${v.join(",")}`).join("\n")}\n`)));
+  const train = [], test = [];
+  let used = 0;
+  sizes.forEach((n, k) => { const mine = list.filter((r) => r[0] === k); const a = Math.floor(n * 0.4 + 0.5); if (a < 1) return; used++; train.push(...mine.slice(0, a)); test.push(...mine.slice(-a)); });
+  const stats = [1, 2, 3].map((j) => { const m = train.reduce((s, r) => s + r[j], 0) / train.length; return Math.sqrt(train.reduce((s, r) => s + (r[j] - m) ** 2, 0) / train.length) || 1; });
+  let right = 0;
+  for (const t of test) {
+    let best = Infinity, who;
+    for (const r of train) { const s = stats.reduce((sum, sd, j) => sum + ((r[j + 1] - t[j + 1]) / sd) ** 2, 0); if (s < best - 1e-9) { best = s; who = r[0]; } }
+    if (who === t[0]) right++;
+  }
+  assert.ok(used < 24, "someone with 1 row is skipped");
+  assert.deepEqual([got.who.right, got.who.tested, got.who.guess, got.who.rough], [right, test.length, 1 / used, true]);
+});
+
+test("naming the person: one row each means nobody can be tested, and it never changes the verdict", async () => {
+  const single = await check(await readTable(csv(people(40))));
+  assert.deepEqual([single.who.tested, single.who.right, single.who.rough], [0, 0, true]);
+  const made = await check(await readTable(csv(read("data/sample-no-leak.csv"))));
+  assert.equal(made.leak, made.coin_flip_mean.shuffled >= 0.6);
+});
 
 test("the fixed coins equal the spec's formula, worked out with big whole numbers", () => {
   for (let r = 0; r < 5; r++) for (let k = 0; k < 6000; k++) {

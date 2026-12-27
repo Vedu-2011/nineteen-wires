@@ -14,6 +14,7 @@ const check = text("dist/check/index.html");
 const v2 = JSON.parse(read("open-data/scores-v2.json"));
 const v3 = JSON.parse(read("open-data/scores-v3.json"));
 const v4 = JSON.parse(read("open-data/scores-v4.json"));
+const v6 = JSON.parse(read("open-data/scores-v6.json"));
 const one = (x) => (Math.round(x * 1e4) / 100 + 1e-9).toFixed(1); // 0.7415 -> 74.2, halves up
 const count = (test) => people.filter(test).length;
 const has = (page, words) => assert.ok(page.includes(words), `page should say: ${words}`);
@@ -22,7 +23,7 @@ test("shipped data files are the same as the frozen ones", () => {
   assert.equal(read("dist/data/scores.json"), read("data/scores.json"));
   assert.equal(read("dist/data/people.json"), read("data/people.json"));
   for (const f of ["sample-windows.csv", "sample-no-leak.csv", "sample-second-dataset.csv", "sample-reference.json", "sample-no-leak-reference.json", "sample-second-dataset-reference.json"]) assert.equal(read(`dist/data/${f}`), read(`data/${f}`), f);
-  for (const f of ["scores-v2.json", "scores-v3.json", "scores-v4.json", "tool_ref.py", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md"]) assert.equal(read(`dist/open-data/${f}`), read(`open-data/${f}`), f);
+  for (const f of ["scores-v2.json", "scores-v3.json", "scores-v4.json", "scores-v6.json", "score6.py", "tool_ref.py", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "PLAN-5-paper-count.md", "RESULT-5.md", "PLAN-6.md", "PLAN-commit-log.txt"]) assert.equal(read(`dist/open-data/${f}`), read(`open-data/${f}`), f);
 });
 
 test("first screen: 99.9%, 64-year-old man, and he has frontotemporal dementia", () => {
@@ -102,7 +103,7 @@ test("scoreboard: the coin-flip row and the lower list match the later runs", ()
   assert.ok(v4.real.by_person < sick / label.size, "“did not beat guessing” has to be true");
 });
 
-test("the four plans were written before their scores, and /how/ gives the times", () => {
+test("the plans were written before their scores, one was stopped, and /how/ gives the times", () => {
   const log = read("open-data/PLAN-commit-log.txt");
   const at = (words) => { const l = log.split("\n").filter((x) => x.includes(words)); assert.equal(l.length, 1, words); const [, m, d, t] = l[0].match(/2026-(\d\d)-(\d\d)T(\d\d:\d\d)/); assert.equal(m, "12"); return `Dec ${d}, ${t}`; };
   has(how, "(UTC, December 26 and 27, 2026)");
@@ -110,6 +111,57 @@ test("the four plans were written before their scores, and /how/ gives the times
   has(how, `2. Front against back ${at("Second run plan")} ${at("Second run scores")}`);
   has(how, `3. Coin flips ${at("Third run plan")} ${at("Third run scores")}`);
   has(how, `4. Second dataset ${at("Fourth run plan")} ${at("Fourth run scores")}`);
+  has(how, `5. Count of papers ${at("Plan 5: paper count")} stopped ${at("Plan 5 stopped")}, no scores`);
+  has(how, `6. Who is this? ${at("Plan 6: person recognition")} ${at("Run 6 scores")}`);
+  has(how, "I ran five tests, and saved a plan with a time stamp before the scores of each one.");
+  for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /four (test plans|tests|runs)/i);
+});
+
+test("who is this: every number is from scores-v6.json, on the first page, /how/, README and SOURCES", () => {
+  const { A_dementia: own, A_parkinsons: second } = v6;
+  const bands = ["delta", "theta", "alpha", "beta", "gamma"];
+  assert.deepEqual([own.all.right, second.all.right, own.band.gamma.right, second.band.gamma.right, own.band.theta.right].map(one), ["34.7", "64.3", "36.1", "62.0", "7.3"]);
+  has(home, `named the right person ${one(own.all.right)}% of the time out of ${own.people} people. Guessing gets ${one(own.chance)}%. On the second dataset it was ${one(second.all.right)}% out of ${second.people}.`);
+  // The chart: each bar's number, its length (0% to 80%) and its order.
+  const html = read("dist/index.html");
+  const bars = [...html.matchAll(/<svg class="name-bar"[^>]*><rect class="(own|second)"[^>]* width="([\d.]+)%"[^>]*>[\s\S]*?<text[^>]*>([\d.]+)%<\/text>/g)].map((m) => [m[1], +m[2], m[3]]);
+  assert.deepEqual(bars.map((b) => [b[0], b[2]]), bands.flatMap((b) => [["own", one(own.band[b].right)], ["second", one(second.band[b].right)]]));
+  for (const [, width, value] of bars) assert.ok(Math.abs(width - value / 0.8) < 0.01, `bar for ${value}%`);
+  // “It was gamma” and “theta gave away the least on the dementia data” have to be true.
+  for (const set of [own, second]) assert.equal(bands.toSorted((a, b) => set.band[b].right - set.band[a].right)[0], "gamma");
+  assert.equal(bands.toSorted((a, b) => own.band[a].right - own.band[b].right)[0], "theta");
+  has(how, `All five speeds ${one(own.all.right)}% ${one(second.all.right)}% ${bands.map((b) => `${b[0].toUpperCase()}${b.slice(1)} ${one(own.band[b].right)}% ${one(second.band[b].right)}%`).join(" ")}`);
+  const g = own.all_by_group;
+  has(how, `${one(g.alzheimers)}% for pieces from people with Alzheimer’s, ${one(g.frontotemporal)}% with frontotemporal dementia and ${one(g.healthy)}% for healthy people`);
+  assert.ok(!home.includes(`${one(g.frontotemporal)}%`), "by group is only on /how/");
+  for (const page of [read("README.md"), read("SOURCES.md")]) for (const x of [own.all.right, second.all.right, own.band.gamma.right, second.band.gamma.right, own.band.theta.right]) has(page, `${one(x)}%`);
+  for (const page of [home, how]) {
+    has(page, "so part of this signature may be muscle and not brain. I didn’t test that.");
+    has(page, "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.");
+    assert.doesNotMatch(page, /fingerprint/i);
+  }
+  for (const page of ["dist/index.html", "dist/how/index.html", "SOURCES.md"]) for (const url of ["https://doi.org/10.3389/fnhum.2013.00138", "https://arxiv.org/abs/2001.09424"]) has(read(page), url);
+});
+
+test("three kinds of AI on coin flips: the table matches the three score files", () => {
+  const { nearest_neighbor: near, logistic } = v3.coin_flip;
+  const cell = (usual, strict, rounds) => `Usual ${one(usual)}% Strict ${one(strict)}% ${rounds} rounds`;
+  const mean = (m) => cell(m.shuffled_mean, m.by_person_mean, m.repeats);
+  has(home, `Nearest neighbor (the one in the check) ${cell(near.shuffled_mean, near.by_person_mean, v3.repeats)} ${cell(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person, v4.coin_flip.length)}`);
+  has(home, `Logistic regression ${cell(logistic.shuffled_mean, logistic.by_person_mean, v3.repeats)} ${mean(v6.B_parkinsons_logistic)}`);
+  has(home, `Random forest ${mean(v6.B_dementia_random_forest)} ${mean(v6.B_parkinsons_random_forest)}`);
+  assert.deepEqual([one(v6.B_dementia_random_forest.shuffled_mean), one(v6.B_parkinsons_random_forest.shuffled_mean)], ["81.4", "89.2"]);
+  const readme = read("README.md");
+  for (const [name, a, b] of [["Logistic regression", logistic, v6.B_parkinsons_logistic], ["Random forest", v6.B_dementia_random_forest, v6.B_parkinsons_random_forest]])
+    has(readme, `| ${name} | ${one(a.shuffled_mean)}% / ${one(a.by_person_mean)}% (${a.repeats ?? v3.repeats} rounds) | ${one(b.shuffled_mean)}% / ${one(b.by_person_mean)}% (${b.repeats} rounds) |`);
+  has(how, `Random forest got ${one(v6.B_dementia_random_forest.shuffled_mean)}% and ${one(v6.B_dementia_random_forest.by_person_mean)}%`);
+});
+
+test("no run 6 number is typed into the page code: all are read from scores-v6.json", () => {
+  const code = ["src/pages.mjs", "src/numbers.mjs", "src/gallery.mjs", "src/js/tool.js"].map(read).join("\n");
+  const all = [v6.A_dementia, v6.A_parkinsons].flatMap((m) => [m.all.right, ...Object.values(m.band).map((b) => b.right)]);
+  for (const x of [...all, ...["B_parkinsons_logistic", "B_dementia_random_forest", "B_parkinsons_random_forest"].flatMap((k) => [v6[k].shuffled_mean, v6[k].by_person_mean])])
+    assert.ok(!new RegExp(`(?<![\\d.])${one(x).replace(".", "\\.")}(?!\\d)`).test(code), `${one(x)} is typed in the code`);
 });
 
 test("group sizes and each group's three counts", () => {
@@ -151,7 +203,7 @@ test("the 2026 review of papers on these recordings, on three pages, with its li
   const sources = read("SOURCES.md");
   const readme = read("README.md").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/'/g, "’");
   const { pos_called_pos, neg_called_neg } = scores.A_vs_C.confusion;
-  const block = `It is still happening on these exact recordings. In 2026 the people who published them reviewed 46 papers built on them. Only 12 passed all of their checks. The average reported Alzheimer’s score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got ${((pos_called_pos + neg_called_neg) / scores.A_vs_C.n * 100).toFixed(1)}%.`;
+  const block = `It is still happening on these exact recordings. In 2026 the people who published them reviewed 46 papers built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer’s-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got ${((pos_called_pos + neg_called_neg) / scores.A_vs_C.n * 100).toFixed(1)}%.`;
   for (const words of ["46 papers", "90.8%", "82.1%", block]) has(home, words);
   has(readme, block);
   has(check, "On the recordings this site uses, a 2026 review found only 12 of 46 papers passed all of its checks.");

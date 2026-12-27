@@ -167,6 +167,11 @@ ${liveBar("real-usual", usual, "wrongway")}
 ${liveBar("real-strict", strict, "rightway")}
 <p class="quiet"><span id="gap"></span> <span id="guess"></span></p>
 </div>
+<div class="pair">
+<${h4}>Can these numbers name the person?</${h4}>
+<p id="who-says"></p>
+<p class="quiet">High here means your numbers carry who the person is. That is what a shuffled test can score on.</p>
+</div>
 <div class="next"><${h4}>What do I do now?</${h4}><p>Test with people kept apart and report that number.</p></div>
 <p class="quiet" id="result-size"></p>
 <p class="quiet">“No problem found” can still be wrong. This uses one simple model, so a stronger model might recognize people from numbers this one can’t. It only looks for this one mistake.</p>
@@ -406,6 +411,7 @@ export function how(n, assets, model) {
 <li>Both tests use 10 rounds. In each round, one tenth of the rows, or of the people, is hidden.</li>
 <li>The checker uses 5 fixed sets of coin flips, so the same file always gives the same answer. The coins on the first page are new every time you press the button.</li>
 <li>If the usual test averages 60% or more on coin flips, it says your numbers can recognize people. The 60% line is my own choice, and it is not in my saved plans. If a file does not fit this check (one row per person, or people in both groups), it says it can’t tell.</li>
+<li>It also tries to name the person. It trains on the first 40% of each person’s rows, in the order they are in your file, and is tested on the last 40%. This does not change what it says about your file. If anyone has fewer than 5 rows, it says the number is rough.</li>
 <li>It uses at most 6,000 rows and 400 number columns.</li>
 </ul>
 <p>I also wrote the same maths in Python. The browser gives the same answers on all three sample files, to 4 decimals. A low coin-flip score does not prove a test is sound: a different AI, or a different mistake, could still fool it.</p>
@@ -433,7 +439,7 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I ran four tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips.</p>
+<p>I ran five tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips. Plan 5 was going to be my own count of how papers that use these recordings tested their AI. I stopped it before counting anything, because the people who published the recordings had <a href="/open-data/RESULT-5.md">already published that count</a>. So the fifth test is number 6: can the AI name the person?</p>
 <div class="table-box" tabindex="0" role="region" aria-label="Plans and scores"><table>
 <caption>When each plan and its scores were saved (UTC, December 26 and 27, 2026)</caption>
 <thead><tr><th scope="col">Test</th><th scope="col">Plan</th><th scope="col">Scores</th></tr></thead>
@@ -442,10 +448,25 @@ export function how(n, assets, model) {
 <tr><td><a href="/open-data/PLAN-2.md">2. Front against back</a></td><td>Dec 27, 02:00</td><td>Dec 27, 02:01</td></tr>
 <tr><td><a href="/open-data/PLAN-3.md">3. Coin flips</a></td><td>Dec 27, 02:01</td><td>Dec 27, 02:13</td></tr>
 <tr><td><a href="/open-data/PLAN-4.md">4. Second dataset</a></td><td>Dec 27, 02:25</td><td>Dec 27, 02:26</td></tr>
+<tr><td><a href="/open-data/PLAN-5-paper-count.md">5. Count of papers</a></td><td>Dec 27, 07:08</td><td>stopped Dec 27, 07:09, no scores</td></tr>
+<tr><td><a href="/open-data/PLAN-6.md">6. Who is this?</a></td><td>Dec 27, 07:17</td><td>Dec 27, 07:33</td></tr>
 </tbody></table></div>
-<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3 and 4 were rough guesses and run a few minutes late. Go by the saved ones.</p>
+<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3, 4 and 6 and the note on plan 5 were rough guesses and run a few minutes late. Go by the saved ones.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 <p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
+<p>I ran the same coin flips with two other kinds of AI. Logistic regression got ${n.models[1][2].usual}% and ${n.models[1][2].strict}% on the dementia data (${n.models[1][2].rounds} rounds), and ${n.models[1][3].usual}% and ${n.models[1][3].strict}% on the Parkinson’s data (${n.models[1][3].rounds} rounds). Random forest got ${n.models[2][2].usual}% and ${n.models[2][2].strict}% (${n.models[2][2].rounds} rounds), and ${n.models[2][3].usual}% and ${n.models[2][3].strict}% (${n.models[2][3].rounds} rounds).</p>
+<h3 id="who-is-this">Who is this?</h3>
+<p>The last test asks if one 4-second piece is enough to name the person it came from. It uses the same nearest neighbor and the same numbers. It trains on the first 40% of each person’s pieces and is tested on the last 40%. The middle is dropped, so the two parts are not side by side.</p>
+<div class="table-box" tabindex="0" role="region" aria-label="How often the right person was named"><table>
+<caption>How often it named the right person</caption>
+<thead><tr><th scope="col">Numbers used</th><th scope="col">Dementia, ${n.named.own.people} people (guessing ${n.named.own.guess}%)</th><th scope="col">Parkinson’s, ${n.named.second.people} people (guessing ${n.named.second.guess}%)</th></tr></thead>
+<tbody>
+<tr><td>All five speeds</td><td>${n.named.own.all}%</td><td>${n.named.second.all}%</td></tr>
+${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</td><td>${n.named.second.band[id]}%</td></tr>`).join("\n")}
+</tbody></table></div>
+<p>By group on the dementia data, with all five speeds: ${n.named.group.alzheimers}% for pieces from people with Alzheimer’s, ${n.named.group.frontotemporal}% with frontotemporal dementia and ${n.named.group.healthy}% for healthy people. I also ran it on one part of the head at a time. Those parts have different numbers of wires, so I don’t rank them. They are in <a href="/open-data/scores-v6.json">the raw scores</a>.</p>
+<p>On the scalp, fast activity also picks up muscle tension in the head and jaw (${link(LINKS.muscle, "Muthukumaraswamy, Frontiers in Human Neuroscience, 2013")}), so part of this signature may be muscle and not brain. I didn’t test that. An earlier study of 109 people also found the fast bands identified people better than the slow ones (${link(LINKS.earlier, "Demuru and Fraschini, 2020")}).</p>
+<p>Both halves come from the same visit. This shows a person can be recognized within one recording, not across days. These are anonymous public recordings, so the AI only matches a piece to one of the people in the same file.</p>
 <h3>Others have measured this too</h3>
 <p>A public project measured the same leak on these recordings in December 2026 with scripts and notebooks (${link(LINKS.others, "github.com/jgtux/eeg-dementia-leakage")}). What Nineteen Wires adds is a check anyone can run on their own numbers in a browser, the coin-flip test, and a second dataset.</p>
 
@@ -475,13 +496,14 @@ export function how(n, assets, model) {
 
 <h2 id="files">All the files</h2>
 <ul>
-<li>The four test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a> and <a href="/open-data/PLAN-4.md">4</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
+<li>The five test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a>, <a href="/open-data/PLAN-4.md">4</a> and <a href="/open-data/PLAN-6.md">6</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
+<li>The plan I stopped: <a href="/open-data/PLAN-5-paper-count.md">5</a>, and <a href="/open-data/RESULT-5.md">why</a></li>
 <li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
-<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a> and <a href="/open-data/run4.py">test 4</a></li>
+<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a> and <a href="/open-data/score6.py">test 6</a></li>
 <li><a href="/open-data/tool_ref.py">The checker’s maths in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
-<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a> and <a href="/open-data/scores-v4.json">test 4</a></li>
+<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a> and <a href="/open-data/scores-v6.json">test 6</a></li>
 <li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>
 <li>The answers the checker must give: <a href="/data/sample-reference.json">real windows</a>, <a href="/data/sample-second-dataset-reference.json">second dataset</a> and <a href="/data/sample-no-leak-reference.json">made-up file</a></li>
 <li><a href="/data/people.json">The ${n.people} people</a>, <a href="/data/scores.json">the scores</a> and <a href="/data/model.json">the model’s weights</a></li>

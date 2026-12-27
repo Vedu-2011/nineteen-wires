@@ -59,3 +59,33 @@ Results, exact tool maths (nearest neighbor):
 - Coin-flip groups (5 repeats): usual test 90.7% on average (90.4 to 91.0), strict test 49.7% (48.2 to 51.1).
 - Plain result: on a second dataset the effect is bigger. The usual test gave 91% for groups made with coin flips, and 93% for the real disease. Almost all of that 93% is the AI recognizing people.
 - data/sample-second-dataset.csv is that exact table (4,470 rows); data/sample-second-dataset-reference.json is what the tool must show for it (parity to 4 decimals, like the other two samples).
+
+# Run 6: who is this, and two more models on the coin flips (plan committed before its scores: open-data/PLAN-6.md commit 302571a, scores commit 24b7526, score6.py, scores-v6.json)
+
+Name the person from one 4-second piece. Nearest neighbor, the same numbers as before. Train on the first 40% of each person's pieces, test on the last 40%, the middle dropped.
+
+| Numbers used | Dementia, 88 people (guessing 1.1%) | Parkinson's, 149 people (guessing 0.7%) |
+|---|---|---|
+| All bands | 34.7% | 64.3% |
+| Delta | 23.2% | 30.7% |
+| Theta | 7.3% | 21.0% |
+| Alpha | 18.9% | 25.0% |
+| Beta | 23.5% | 37.0% |
+| Gamma | 36.1% | 62.0% |
+
+- By group on the dementia data, all bands: Alzheimer's 30.5%, frontotemporal 43.0%, healthy 34.1%.
+- Parts of the head have different numbers of wires, so they are not ranked or charted. They are only in scores-v6.json.
+- Both halves come from the same visit. This shows a person can be recognized within one recording, not across days. It is recognition among the people in one file of anonymous public recordings, nothing more.
+
+Coin-flip groups, usual test / strict test:
+
+| Model | Dementia | Parkinson's |
+|---|---|---|
+| Nearest neighbor | 73.3% / 50.1% (20 rounds) | 90.7% / 49.7% (5 rounds) |
+| Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
+| Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
+
+10. Fast activity on the scalp also picks up muscle tension in the head and jaw: Muthukumaraswamy, "High-frequency brain activity and muscle artifacts in MEG/EEG: a review and recommendations", Frontiers in Human Neuroscience, 2013. https://doi.org/10.3389/fnhum.2013.00138. So part of the signature may be muscle and not brain. I didn't test that.
+11. An earlier study of 109 people also found the fast bands identified people better than the slow ones: Demuru and Fraschini, 2020. https://arxiv.org/abs/2001.09424
+
+Plan 5 (my own count of how papers on these recordings tested) was stopped before any paper was labeled, because the dataset's authors had already published that count (item 9). See open-data/PLAN-5-paper-count.md and RESULT-5.md.

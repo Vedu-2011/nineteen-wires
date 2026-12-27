@@ -26,10 +26,22 @@ Research demo, not a diagnosis.
 | People with frontotemporal dementia | It puts 16 of 23 on the Alzheimer's side when it has to answer (50% cut), and flags 13 when it may say "can't tell". |
 | Same person in training and test (the wrong way) | 82.3% instead of 72.8% (single 4-second pieces, simpler model) |
 | Front against back (a second look, after the first results) | 33 of 59. It caught 0 of the 23 people with frontotemporal dementia. It did not help. |
+| Who is this? Name the person from one 4-second piece, dementia data (88 people) | 34.7% right. Guessing gets 1.1%. |
+| Who is this? Same test, second dataset (149 people) | 64.3% right. Guessing gets 0.7%. |
 
-Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. The average reported Alzheimer's score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got 73.8%.
+Three kinds of AI on the coin-flip groups. Guessing gets about 50%.
 
-I ran four tests and wrote each plan before I saw its scores. The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
+| Model | Dementia: usual test / people kept apart | Parkinson's: usual test / people kept apart |
+|---|---|---|
+| Nearest neighbor (the one in the check) | 73.3% / 50.1% (20 rounds) | 90.7% / 49.7% (5 rounds) |
+| Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
+| Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
+
+The fastest band, gamma, gave the person away most (36.1% and 62.0% on its own). The slow theta band got 7.3% on the dementia data. On the scalp, fast activity also picks up [muscle tension](https://doi.org/10.3389/fnhum.2013.00138) in the head and jaw, so part of this signature may be muscle and not brain. I didn't test that. Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.
+
+Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. Where papers reported an Alzheimer's-or-healthy score, the average was 90.8% overall and 82.1% in that top group. My own AI, with people kept apart, got 73.8%.
+
+I ran five tests (1, 2, 3, 4 and 6) and wrote each plan before I saw its scores. Plan 5, my own count of papers, was stopped before any counting: the people who published the recordings had already published that count (`open-data/RESULT-5.md`). The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
 
 | Test | Plan saved | Scores saved |
 |---|---|---|
@@ -37,8 +49,10 @@ I ran four tests and wrote each plan before I saw its scores. The times below ar
 | 2. Front against back (`PLAN-2.md`) | Dec 27, 02:00 | Dec 27, 02:01 |
 | 3. Coin flips (`PLAN-3.md`) | Dec 27, 02:01 | Dec 27, 02:13 |
 | 4. Second dataset (`PLAN-4.md`) | Dec 27, 02:25 | Dec 27, 02:26 |
+| 5. Count of papers (`PLAN-5-paper-count.md`) | Dec 27, 07:08 | stopped Dec 27, 07:09, no scores |
+| 6. Who is this? (`PLAN-6.md`) | Dec 27, 07:17 | Dec 27, 07:33 |
 
- A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
+A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
 
 ## How it works
 
@@ -57,7 +71,7 @@ data/  ->  build.mjs  ->  dist/  (plain HTML, CSS and JavaScript, no server)
 
 `open-data/tool_ref.py` is the same maths in Python. The browser must give its answers on all three sample files, to 4 decimals (`tests/unit/engine.test.mjs`).
 
-Every test score on the page is read from `data/` and `open-data/scores-v2.json` to `scores-v4.json` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
+Every test score on the page is read from `data/` and `open-data/scores-v2.json`, `-v3`, `-v4` and `-v6` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
 
 ## Run it
 
@@ -92,6 +106,7 @@ python code/score.py       # makes code/scores-v1.json, compare it with open-dat
 
 - My AI: 88 people, one hospital, one recording each, already cleaned.
 - The checker uses one simple model and looks for one mistake. "No problem found" can still be wrong: a stronger model might recognize people from numbers this one can't.
+- "Who is this?" only matches a piece to one of the people in the same file, within one visit. Part of what it picks up may be muscle.
 - It cannot tell the two diseases apart: 36 of 59, the same as always guessing Alzheimer's.
 - No doctor has reviewed it.
 

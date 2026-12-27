@@ -23,3 +23,16 @@ What the screen says (plain words, numbers always shown):
 Reference answers (made by open-data/tool_ref.py):
 - data/sample-windows.csv (1,950 real windows, 30 from each of the 65 Alzheimer's and healthy people): data/sample-reference.json
 - data/sample-no-leak.csv (made-up numbers with a real group difference and NO person fingerprint; say "made-up" wherever it is offered): data/sample-no-leak-reference.json
+
+## Third readout: "Can these numbers name the person?" (added Dec 26 2026; it never changes the verdict)
+
+For each person, take their rows in file order, n rows. a = floor(n*0.4 + 0.5). If a < 1 skip the person. Train = first a rows, test = last a rows. Standardize with the train mean and standard deviation (sd 0 -> 1). Nearest neighbor by squared distance, first minimum wins. Score = test rows given the right person / test rows. Guessing = 1 / people.
+
+- "First minimum": training rows are ordered by person (order of first appearance), then file order.
+- "People" in the guess are the people who were not skipped. In all three samples nobody is skipped.
+- The rows are the ones the checker kept (at most 6,000).
+- If anyone has fewer than 5 rows, the screen says the number is rough. If nobody could be tested, it says it can't tell.
+
+The screen says: "From one row, it named the right person X% of the time. Guessing gets Y%." and "High here means your numbers carry who the person is. That is what a shuffled test can score on."
+
+Counts that must match exactly: sample-windows.csv 205 of 780 (26.3%, guessing 1.5%); sample-no-leak.csv 15 of 480 (3.1%, guessing 1.7%); sample-second-dataset.csv 1149 of 1788 (64.3%, guessing 0.7%).

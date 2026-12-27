@@ -239,10 +239,30 @@ async function bothTests(table, pause) {
   return { shuffled, byPerson };
 }
 
+/** Can one row name its person? Trains on the first 40% of each person's rows and tests on their last 40%. See TOOL-SPEC.md. */
+export async function nameThePerson({ X, d, person, people }, pause = async () => {}) {
+  const rows = Array.from({ length: people }, () => []);
+  person.forEach((k, i) => rows[k].push(i));
+  const part = rows.map((r) => Math.floor(r.length * 0.4 + 0.5));
+  const used = part.filter((a) => a > 0).length;
+  const train = rows.flatMap((r, k) => r.slice(0, part[k]));
+  const test = rows.flatMap((r, k) => r.slice(r.length - part[k]));
+  const picked = [...train, ...test];
+  const n = picked.length;
+  const table = { X: new Float64Array(n * d), n, d };
+  picked.forEach((from, to) => table.X.set(X.subarray(from * d, (from + 1) * d), to * d));
+  // The test rows are fold 0. The training rows get a fold number that is never tested.
+  const fold = Uint8Array.from(picked, (_, i) => (i < train.length ? FOLDS : 0));
+  const found = await run(nearest(table, fold), pause, (done) => done / test.length);
+  const right = test.filter((row, i) => person[picked[found[train.length + i]]] === person[row]).length;
+  return { right, tested: test.length, share: right / test.length, guess: 1 / used, rough: rows.some((r) => r.length < 5) };
+}
+
 /** The whole check. A nearest row does not depend on the labels, so one search serves the real labels and all coin flips. */
 export async function check(table, pause = async () => {}) {
   const { n, person, people, y } = table;
-  const { shuffled, byPerson } = await bothTests(table, pause);
+  const { shuffled, byPerson } = await bothTests(table, (share) => pause(share * 0.9));
+  const who = await nameThePerson(table, (share) => pause(0.9 + share * 0.1));
   const both = (labels) => ({ shuffled: score(shuffled, labels), by_person: score(byPerson, labels) });
   const flips = Array.from({ length: REPEATS }, (_, r) => ({ repeat: r, ...both(Uint8Array.from(person, (k) => coin(k, r))) }));
   const mean = { shuffled: average(flips.map((f) => f.shuffled)), by_person: average(flips.map((f) => f.by_person)) };
@@ -258,7 +278,7 @@ export async function check(table, pause = async () => {}) {
   const ones = y.reduce((s, v) => s + v, 0);
   return {
     rows: n, people, features: table.d, labels: table.labels, total: table.total, keepEvery: table.keepEvery,
-    real: both(y), coin_flip: flips, coin_flip_mean: mean,
+    real: both(y), coin_flip: flips, coin_flip_mean: mean, who,
     header_is_numbers: table.headerIsNumbers, mixed: mixed / n, in_both: inBoth, fits: mixed / n >= 0.5 && !inBoth, bigger_group: Math.max(ones, n - ones) / n, leak: mean.shuffled >= 0.6,
   };
 }
