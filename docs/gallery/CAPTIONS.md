@@ -14,4 +14,4 @@
 - `12-what-it-cant-do.png`: What it can’t do: it can’t diagnose anyone. I tested it on 88 people from one hospital, and no doctor has reviewed it.
 - `13-who-is-this.png`: From one 4-second piece, it named the right person 34.7% and 64.3% of the time. Guessing gets 1.1% and 0.7%.
 - `14-three-models.png`: Three kinds of AI scored well on groups I made up with coin flips. With people kept apart, all three fell back to about 50%.
-- `15-not-only-muscle.png`: Without the wires near the forehead and jaw, it named the right person 23.9% and 58.4% of the time. Guessing: 1.1% and 0.7%.
+- `15-muscle-test.png`: With the fast bands, edge wires and back wires removed, it named the right person 9.7% and 20.6% of the time. Guessing: 1.1% and 0.7%.

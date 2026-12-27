@@ -1,6 +1,6 @@
-// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4, v6, v6-counts and v7.json.
+// Every number on the site is worked out here from data/scores.json, data/people.json and open-data/scores-v2, v3, v4, v6, v6-counts, v7 and v8.json.
 // The few outside numbers come from SOURCES.md, with their links.
-export function numbers(scores, people, { v2, v3, v4, v6, v6counts, v7 }) {
+export function numbers(scores, people, { v2, v3, v4, v6, v6counts, v7, v8 }) {
   const a = scores.A_vs_C;
   const f = scores.A_vs_F;
   const right = a.confusion.pos_called_pos + a.confusion.neg_called_neg;
@@ -21,10 +21,13 @@ export function numbers(scores, people, { v2, v3, v4, v6, v6counts, v7 }) {
   const share = (c) => p1(c.right / c.total);
   const shares = (counts) => Object.fromEntries(Object.entries(counts).map(([key, c]) => [key, share(c)]));
   const named = (set) => ({ people: v6[set].people, guess: p1(v6[set].chance), all: share(v6counts[set].all), band: shares(v6counts[set].band) });
-  // Is it just muscle? (run 7) Every count there is [right, total].
+  // Is it just muscle? (run 8) Every count there is [right, total]. Of run 7 only the row without edge wires still stands.
+  const counted = ([right, total]) => ({ right, total, share: share({ right, total }) });
   const without = (set) => {
-    const { people: all, inner_wires: wires, ...runs } = v7[set];
-    return { wires, rows: Object.values(runs).map(([r, t]) => ({ right: r, total: t, share: share({ right: r, total: t }) })) };
+    const { people: all, guessing, inner_wires: inner, core_wires: core, ...runs } = v8[set];
+    const rows = Object.values(runs).map(counted);
+    const last = rows.at(-1);
+    return { inner, core, rows, last, times: Math.round(last.right / last.total / guessing), edgeOnly: counted(v7[set]["3_no_edge_wires"]) };
   };
   const flips = (m) => ({ ...pair(m.shuffled_mean, m.by_person_mean), rounds: m.repeats });
   return {

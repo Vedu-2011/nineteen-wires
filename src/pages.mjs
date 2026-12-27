@@ -203,7 +203,7 @@ const nameBar = (kind, value, guess, says) => {
 
 // Two bars for each row of a chart: my dementia data and the second dataset.
 const chartKey = `<p class="band-key"><span><i class="key own"></i>Dementia data</span><span><i class="key second"></i>Parkinson’s data</span><span><i class="key guess"></i>Guessing</span></p>`;
-const pairRow = ({ own, second }, name, detail, a, b) => `<div class="band"><p><b>${name}</b>${detail ? ` <span>${detail}</span>` : ""}</p><div>${nameBar("own", a, own.guess, `${name}, dementia data`)}${nameBar("second", b, second.guess, `${name}, Parkinson’s data`)}</div></div>`;
+const pairRow = ({ own, second }, name, detail, a, b, says = name) => `<div class="band"><p><b>${name}</b>${detail ? ` <span>${detail}</span>` : ""}</p><div>${nameBar("own", a, own.guess, `${says}, dementia data`)}${nameBar("second", b, second.guess, `${says}, Parkinson’s data`)}</div></div>`;
 
 // Which rhythm gives a person away? (run 6, on /how/)
 const bandChart = ({ named: set }) => `<div class="figure">
@@ -211,18 +211,19 @@ ${chartKey}
 ${BANDS.map(([id, name, speed]) => pairRow(set, `${name} only`, `${speed} waves a second`, set.own.band[id], set.second.band[id])).join("\n")}
 </div>`;
 
-// Is it just muscle? (run 7) In the order of scores-v7.json: [short name, the rest of it].
+// Is it just muscle? (run 8) In the order of scores-v8.json: [bands, wires].
 const WITHOUT = [
   ["Everything", "all bands, all wires"],
-  ["No gamma", "the fastest band"],
-  ["No edge wires", "forehead, temples, near the jaw"],
-  ["No gamma, no edge wires", ""],
-  ["Only the slow bands", "delta, theta and alpha, no edge wires"],
+  ["No gamma", "all wires"],
+  ["No gamma or beta", "all wires"],
+  ["No gamma", "no edge wires"],
+  ["No gamma or beta", "no edge wires"],
+  ["No gamma or beta", "no edge or back wires"],
 ];
 const muscleChart = ({ named: set, muscle }) => `${chartKey}
-${WITHOUT.map(([name, detail], i) => pairRow(set, name, detail, muscle.own.rows[i].share, muscle.second.rows[i].share)).join("\n")}`;
-const muscleWords = ({ named: { own, second }, muscle }) => `On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head and jaw. So I took out the wires where that is strong: the forehead, the temples and near the jaw. It still named the right person ${muscle.own.rows[2].share}% of the time out of ${own.people} and ${muscle.second.rows[2].share}% out of ${second.people}. Taking out the fast bands too gave ${muscle.own.rows[4].share}% and ${muscle.second.rows[4].share}%. That part is not a clean test: each band is a share of the whole signal, so the slow bands still show how much fast activity there was. So the signature gets weaker without those parts, and I can’t say yet how much of it is muscle.`;
-const MUSCLE_LIMIT = "Fast activity on the other wires can still be muscle, and the two wires at the back of the head, near the neck, stayed in. This can’t prove what is brain and what is muscle.";
+${WITHOUT.map(([name, detail], i) => pairRow(set, name, detail, muscle.own.rows[i].share, muscle.second.rows[i].share, `${name}, ${detail}`)).join("\n")}`;
+const muscleWords = ({ named: { own, second }, muscle }) => `On the scalp, fast activity also picks up ${link(LINKS.muscle, "muscle tension")} in the head, jaw and neck. So I took out where muscle is strongest: the two fast bands, and the wires at the forehead, temples, jaw and back of the head. I worked the shares out again from only the slow bands, so no fast power was left in the numbers. What stayed was much weaker but still far above guessing: ${muscle.own.last.share}% of the time out of ${own.people} people (guessing ${own.guess}%) and ${muscle.second.last.share}% out of ${second.people} (guessing ${second.guess}%). That is about ${muscle.own.times} and ${muscle.second.times} times guessing.`;
+const MUSCLE_LIMIT = "Slow signals can still carry some muscle and eye movement, so this can’t prove what is brain. It shows the person is still recognizable after the most muscle-prone parts are gone.";
 const SAME_VISIT = "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.";
 
 const modelsTable = ({ models }) => `<table class="models-table">
@@ -245,7 +246,7 @@ const named = (n) => {
 <div class="grid bands">
 <div class="band-chart">
 <h3>Is it just muscle?</h3>
-<p>How often it named the right person with parts of the signal taken out.</p>
+<p>How often it named the right person with parts of the signal taken out. Gamma and beta are the two fast bands. Edge wires are the ones at the forehead, temples and jaw.</p>
 ${muscleChart(n)}
 </div>
 <div class="band-words">
@@ -253,7 +254,7 @@ ${muscleChart(n)}
 <p>${MUSCLE_LIMIT}</p>
 <p>${SAME_VISIT}</p>
 <p>Of the five rhythm bands, the fastest one, gamma, gave people away the most in both datasets.</p>
-<p class="more"><a href="/how/#bands">All five rhythm bands</a><a href="/how/#models">Three kinds of model, same result</a></p>
+<p class="more"><a href="/how/#muscle">The muscle test, with every count</a><a href="/how/#bands">All five rhythm bands</a><a href="/how/#models">Three kinds of model, same result</a></p>
 </div>
 </div>
 </div>
@@ -465,7 +466,7 @@ export function how(n, assets, model) {
 <li>If the chance is between 35% and 65%, it says “can’t tell”. I set that rule before scoring.</li>
 <li>For the ${n.ftd.n} people with frontotemporal dementia, I trained on all ${n.main.n} others and then scored them. The model was never taught that this disease exists.</li>
 </ul>
-<p>I ran six tests, and saved a plan with a time stamp before the scores of each one. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips. Plan 5 was going to be my own count of how papers that use these recordings tested their AI. I stopped it before counting anything, because the people who published the recordings had <a href="/open-data/RESULT-5.md">already published that count</a>. Test 6 asks if the AI can name the person. Test 7 asks if that is just muscle, and I planned it after I had seen test 6.</p>
+<p>I ran seven tests (1, 2, 3, 4, 6, 7 and 8), and saved a plan with a time stamp before the scores of each one. Part of test 7 is withdrawn, and plan 5 was stopped. The second was a second look: I planned it after I had seen the first results. The third and fourth are the coin flips. Plan 5 was going to be my own count of how papers that use these recordings tested their AI. I stopped it before counting anything, because the people who published the recordings had <a href="/open-data/RESULT-5.md">already published that count</a>. Test 6 asks if the AI can name the person. Test 7 asks if that is just muscle, and I planned it after I had seen test 6. Test 8 does test 7 again the right way.</p>
 <div class="table-box" tabindex="0" role="region" aria-label="Plans and scores"><table>
 <caption>When each plan and its scores were saved (UTC, December 26 and 27, 2026)</caption>
 <thead><tr><th scope="col">Test</th><th scope="col">Plan</th><th scope="col">Scores</th></tr></thead>
@@ -476,9 +477,10 @@ export function how(n, assets, model) {
 <tr><td><a href="/open-data/PLAN-4.md">4. Second dataset</a></td><td>Dec 27, 02:25</td><td>Dec 27, 02:26</td></tr>
 <tr><td><a href="/open-data/PLAN-5-paper-count.md">5. Count of papers</a></td><td>Dec 27, 07:08</td><td>stopped Dec 27, 07:09, no scores</td></tr>
 <tr><td><a href="/open-data/PLAN-6.md">6. Who is this?</a></td><td>Dec 27, 07:17</td><td>Dec 27, 07:33</td></tr>
-<tr><td><a href="/open-data/PLAN-7.md">7. Is it just muscle?</a></td><td>Dec 27, 13:41:49</td><td>Dec 27, 13:41:52</td></tr>
+<tr><td><a href="/open-data/PLAN-7.md">7. Is it just muscle?</a></td><td>Dec 27, 13:41:49</td><td>Dec 27, 13:41:52 (<a href="/open-data/RESULT-7.md">part withdrawn</a>)</td></tr>
+<tr><td><a href="/open-data/PLAN-8.md">8. Is it just muscle, done right</a></td><td>Dec 27, 14:35:32</td><td>Dec 27, 14:35:36</td></tr>
 </tbody></table></div>
-<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3, 4, 6 and 7 and the note on plan 5 were rough guesses and run late. Go by the saved ones. Test 7 takes about a second to run, so its plan and scores were saved three seconds apart. Where plan 7 says “judges asked”, it means AI judges I practiced with, not people.</p>
+<p>The scores of the first test are not in that history, only its plan. Anyone can check <a href="/open-data/PLAN-commit-log.txt">the time stamps</a> with <code>git clone plan-history.bundle</code>, using <a href="/open-data/plan-history.bundle" download>this file</a>. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger. The times typed inside plans 2, 3, 4, 6, 7 and 8 and the note on plan 5 were rough guesses and run late. Go by the saved ones. Tests 7 and 8 take about a second to run, so their plans and scores were saved three and four seconds apart. That history also holds the numbers test 8 reads: run <code>python code/score8.py</code> inside it (it needs numpy) to get the same counts. Where plan 7 says “judges asked”, it means AI judges I practiced with, not people.</p>
 <p>I also ran the wrong kind of test on purpose, to see how much it flatters an AI. For that I used a simpler version that scores single 4-second pieces, ${n.leak.windows} of them. Mixing one person’s pieces into training and test gave ${n.leak.mixed}%. Keeping people apart gave ${n.leak.apart}%.</p>
 <p>Then the coin flips. On all ${n.coins.own.people} people (${n.coins.own.windows} pieces, ${n.coins.own.rounds} rounds of coins), the usual test gave nearest neighbor ${n.coins.own.usual}% on average and the strict test ${n.coins.own.strict}%. On the second dataset it was ${n.coins.second.usual}% and ${n.coins.second.strict}% (${n.coins.second.rounds} rounds).</p>
 <h3 id="models">Three kinds of model, same result</h3>
@@ -502,21 +504,24 @@ ${bandChart(n)}
 <p>${SAME_VISIT} These are anonymous public recordings, so the AI only matches a piece to one of the people in the same file.</p>
 <h3 id="muscle">Is it just muscle?</h3>
 <p>${muscleWords(n)} (${link(LINKS.muscle, "Muthukumaraswamy, Frontiers in Human Neuroscience, 2013")}.)</p>
-<p>Test 7 is test 6 again, with the same pieces, the same split and the same model. Only the numbers it may use change.</p>
+<p>Test 8 is test 6 again, with the same pieces, the same split and the same model. Only the numbers it may use change. Each band number is a share of that wire’s total. When a band is taken out, the shares are worked out again from the bands that stay.</p>
 <div class="table-box" tabindex="0" role="region" aria-label="Naming the person with parts taken out"><table>
 <caption>How often it named the right person, with parts taken out</caption>
 <thead><tr><th scope="col">Numbers used</th><th scope="col">Dementia, ${n.named.own.people} people (guessing ${n.named.own.guess}%)</th><th scope="col">Parkinson’s, ${n.named.second.people} people (guessing ${n.named.second.guess}%)</th></tr></thead>
 <tbody>
-${["Everything (test 6)", "Gamma removed", "Edge wires removed", "Gamma and edge wires removed", "Gamma, beta and edge wires removed (only the three slow bands on the other wires)"].map((name, i) => `<tr><td>${name}</td>${[n.muscle.own, n.muscle.second].map(({ rows }) => `<td><b>${rows[i].share}%</b><br>${rows[i].right} of ${rows[i].total}</td>`).join("")}</tr>`).join("\n")}
+${["Everything (test 6)", "No gamma, all wires", "No gamma or beta, all wires", "No gamma, no edge wires", "No gamma or beta, no edge wires", "No gamma or beta, no edge wires, no back wires"].map((name, i) => `<tr><td>${name}</td>${[n.muscle.own, n.muscle.second].map(({ rows }) => `<td><b>${rows[i].share}%</b><br>${rows[i].right} of ${rows[i].total}</td>`).join("")}</tr>`).join("\n")}
 </tbody></table></div>
 <ul>
 <li>Edge wires, taken out: Fp1, Fp2, F7, F8, T3, T4, T5 and T6. The second dataset calls the last four T7, T8, P7 and P8.</li>
-<li>Wires left in, dementia data (${n.muscle.own.wires.length}): ${n.muscle.own.wires.join(", ")}.</li>
-<li>Wires left in, Parkinson’s data (${n.muscle.second.wires.length}): ${n.muscle.second.wires.join(", ")}.</li>
+<li>Back wires, taken out in the last row: O1 and O2.</li>
+<li>Wires left in the last row, dementia data (${n.muscle.own.core.length}): ${n.muscle.own.core.join(", ")}.</li>
+<li>Wires left in the last row, Parkinson’s data (${n.muscle.second.core.length}): ${n.muscle.second.core.join(", ")}.</li>
 <li>The three slow bands are delta, theta and alpha.</li>
 </ul>
 <p>${MUSCLE_LIMIT}</p>
-<p>Plan 7 said a score far above guessing without the fast bands would mean the signature is not only muscle. I no longer say that. The five shares on each wire add up to about 100%, so what is missing from the slow bands is the fast part. A fair test has to work out the shares again without the fast bands.</p>
+<p>${SAME_VISIT}</p>
+<p>Test 7 tried this first but left fast power inside the slow numbers. A review before release caught it. Its band rows are <a href="/open-data/RESULT-7.md">withdrawn</a>; test 8 replaces them. Its row without edge wires, with all five bands, still stands: ${n.muscle.own.edgeOnly.share}% (${n.muscle.own.edgeOnly.right} of ${n.muscle.own.edgeOnly.total}) and ${n.muscle.second.edgeOnly.share}% (${n.muscle.second.edgeOnly.right} of ${n.muscle.second.edgeOnly.total}).</p>
+<p>Plan 8 was not blind. The check on test 7 had already shown me three of the Parkinson’s numbers in this table, and a smaller version of the dementia test.</p>
 <p>Fewer numbers can also make it harder to name anyone, so the drop is not a measure of how much was muscle.</p>
 <h3>Others have measured this too</h3>
 <p>A public project measured the same leak on these recordings in December 2026 with scripts and notebooks (${link(LINKS.others, "github.com/jgtux/eeg-dementia-leakage")}). What Nineteen Wires adds is a check anyone can run on their own numbers in a browser, the coin-flip test, and a second dataset.</p>
@@ -547,14 +552,15 @@ ${["Everything (test 6)", "Gamma removed", "Edge wires removed", "Gamma and edge
 
 <h2 id="files">All the files</h2>
 <ul>
-<li>The six test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a>, <a href="/open-data/PLAN-4.md">4</a>, <a href="/open-data/PLAN-6.md">6</a> and <a href="/open-data/PLAN-7.md">7</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
+<li>The seven test plans: <a href="/open-data/PLAN.md">1</a>, <a href="/open-data/PLAN-2.md">2</a>, <a href="/open-data/PLAN-3.md">3</a>, <a href="/open-data/PLAN-4.md">4</a>, <a href="/open-data/PLAN-6.md">6</a>, <a href="/open-data/PLAN-7.md">7</a> and <a href="/open-data/PLAN-8.md">8</a>, and <a href="/open-data/PLAN-commit-log.txt">when they were saved</a></li>
 <li>The plan I stopped: <a href="/open-data/PLAN-5-paper-count.md">5</a>, and <a href="/open-data/RESULT-5.md">why</a></li>
-<li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle</li>
+<li>The part of test 7 I withdrew, and <a href="/open-data/RESULT-7.md">why</a></li>
+<li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle (7 MB)</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
-<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a>, <a href="/open-data/score6.py">test 6</a> and <a href="/open-data/score7.py">test 7</a></li>
+<li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a>, <a href="/open-data/score6.py">test 6</a>, <a href="/open-data/score7.py">test 7</a> and <a href="/open-data/score8.py">test 8</a></li>
 <li><a href="/open-data/tool_ref.py">The two tests and the coin flips in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
-<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a>, <a href="/open-data/scores-v6.json">test 6</a>, with its <a href="/open-data/scores-v6-counts.json">exact counts</a>, and <a href="/open-data/scores-v7.json">test 7</a></li>
+<li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a>, <a href="/open-data/scores-v6.json">test 6</a>, with its <a href="/open-data/scores-v6-counts.json">exact counts</a>, <a href="/open-data/scores-v7.json">test 7</a> (part withdrawn) and <a href="/open-data/scores-v8.json">test 8</a></li>
 <li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>
 <li>The answers the checker must give: <a href="/data/sample-reference.json">real windows</a>, <a href="/data/sample-second-dataset-reference.json">second dataset</a> and <a href="/data/sample-no-leak-reference.json">made-up file</a></li>
 <li><a href="/data/people.json">The ${n.people} people</a>, <a href="/data/scores.json">the scores</a> and <a href="/data/model.json">the model’s weights</a></li>
