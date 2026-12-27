@@ -1,8 +1,8 @@
 // Words and drawings for the Devpost gallery cards. Every number comes from numbers() (data/scores.json
-// and data/people.json), so a card cannot drift from the data. tests/unit/gallery.test.mjs checks them again.
+// and data/people.json, open-data/scores-v*.json), so a card cannot drift from the data. tests/unit/gallery.test.mjs checks them again.
 import { CHANNELS, SAMPLES } from "./js/eeg.js";
 
-const C = { scrub: "#0e3129", up: "#164338", top: "#21564a", wire: "#5f8779", deep: "#0a241e", bone: "#f3efdf", soft: "#c5d3c8", paper: "#f0f3ea", card: "#fbfcf7", down: "#dfe7da", ink: "#11261f", alz: "#c4461a", alzDeep: "#aa3a13", healthy: "#1b6c98", ftd: "#f5c542" };
+const C = { scrub: "#0e3129", up: "#164338", top: "#21564a", wire: "#5f8779", deep: "#0a241e", bone: "#f3efdf", soft: "#c5d3c8", paper: "#f0f3ea", card: "#fbfcf7", down: "#dfe7da", ink: "#11261f", alz: "#c4461a", alzDeep: "#aa3a13", healthy: "#1b6c98", ftd: "#f5c542", own: "#0a7a5c", second: "#a86c00" };
 const NOT = "Research demo, not a diagnosis.";
 
 /** The 19 real lines of one 10-second clip as one SVG path. */
@@ -23,6 +23,7 @@ const diamond = (x, y, r, attrs) => `<path d="M${x} ${y - r}L${x + r} ${y}L${x} 
 /** n: numbers(); him: his decoded clip; shots: data URLs of real screens. */
 export function cards(n, { him = [], shots = {} } = {}) {
   const f = n.calls.ftd;
+  const { own, second } = n.named;
   const strokes = (right, all, on, off) => svg(620, 130, Array.from({ length: all }, (_, i) => `<rect x="${(i * 620) / all}" y="0" width="${(620 / all) * 0.6}" height="130" rx="2" fill="${i < right ? on : off}"/>`).join(""), "display:block");
   return [
     {
@@ -117,6 +118,23 @@ ${svg(1350, 440, Array.from({ length: n.sure.n + n.sure.silent }, (_, i) => {
 <ul class="limits"><li>It can’t diagnose anyone.</li><li>I only tested it on ${n.people} people.</li><li>They all came from one hospital.</li><li>No doctor has reviewed it.</li><li>It can’t tell the two diseases apart.</li></ul>
 <p class="note">${NOT} If you are worried about someone’s memory, talk to a doctor.</p></div>`,
     },
+    {
+      file: "13-who-is-this", bg: C.down, ink: C.ink, screen: false,
+      caption: `From one 4-second piece, it named the right person ${own.all}% and ${second.all}% of the time. Guessing gets ${own.guess}% and ${second.guess}%.`,
+      html: `<div class="safe middle"><h1 class="h2">From one 4-second piece, AI named the right person</h1>
+<div class="two named">${[[own, C.own, "Dementia data"], [second, C.second, "Parkinson’s data"]].map(([set, color, words]) => `<div><p class="big">${set.all}%</p><p class="body"><i style="background:${color}"></i>${words}, ${set.people} people. Guessing gets ${set.guess}%.</p></div>`).join("")}</div>
+<p class="number">Using one speed of brain waves at a time</p>
+<div class="bands">${["delta", "theta", "alpha", "beta", "gamma"].map((b) => `<p>${b[0].toUpperCase()}${b.slice(1)}</p><div>${[[own, C.own], [second, C.second]].map(([set, color]) => svg(1130, 38, `<rect width="${set.band[b] * 14}" height="34" rx="4" fill="${color}"/><text x="${set.band[b] * 14 + 14}" y="30" fill="${C.ink}" font-size="36" font-weight="700">${set.band[b]}%</text>`, "display:block")).join("")}</div>`).join("")}</div>
+<p class="note">Same visit, not across days. Gamma may be partly muscle.</p></div>`,
+    },
+    {
+      file: "14-three-models", bg: C.scrub, ink: C.bone, screen: false,
+      caption: "Three kinds of AI scored well on groups I made up with coin flips. With people kept apart, all three fell back to about 50%.",
+      html: `<div class="safe middle"><h1 class="h2">Three kinds of AI, all fooled by coin flips</h1>
+<table class="kinds"><thead><tr><td></td><th>Dementia data</th><th>Parkinson’s data</th></tr></thead>
+<tbody>${n.models.map(([name, , ...sets]) => `<tr><th>${name}</th>${sets.map((s) => `<td><b>${s.usual}%</b><span>Kept apart: ${s.strict}%</span></td>`).join("")}</tr>`).join("")}</tbody></table>
+<p class="note">Big number: the usual test. Small: people kept apart. Guessing gets about 50%. Averages of 5 or 20 rounds.</p></div>`,
+    },
   ];
 }
 
@@ -144,6 +162,10 @@ h1, .h0, .h1, .h2, .huge, .big, .number, .thumb-number, .thumb-line { font-famil
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; margin: 50px 0 0; } .two svg { margin: 24px 0 26px; }
 .bar { margin-top: 44px; } .bar .number { font-size: 120px; line-height: 1; margin-bottom: 14px; } .bar .body { margin-top: 14px; }
 .flow { display: grid; grid-template-columns: repeat(3, 400px); justify-content: space-between; margin: 60px 0 56px; } .flow .number { margin-top: 24px; }
+.named { margin: 18px 0 22px; } .named .big { font-size: 180px; } .named .body { font-size: 42px; margin-top: 14px; } .named i { display: inline-block; width: 34px; height: 34px; border-radius: 6px; margin-right: 16px; vertical-align: -4px; }
+.named + .number { font-size: 52px; margin-bottom: 18px; } .bands { display: grid; grid-template-columns: 190px 1fr; row-gap: 8px; align-items: center; font-weight: 700; font-size: 44px; } .bands ~ .note { margin-top: 26px; }
+.kinds { border-collapse: collapse; margin-top: 24px; width: 100%; text-align: left; } .kinds th { font: 700 50px/1.15 "Display"; letter-spacing: -0.02em; padding: 18px 30px 18px 0; vertical-align: middle; } .kinds thead th { font-size: 42px; color: ${C.soft}; }
+.kinds td { padding: 12px 24px 14px 0; } .kinds b { display: block; font: 700 104px/1 "Display"; letter-spacing: -0.04em; color: ${C.ftd}; } .kinds span { font-size: 38px; line-height: 1.3; display: block; margin-top: 8px; }
 .limits { list-style: none; padding: 0; margin-top: 44px; font-size: 68px; line-height: 1.4; font-weight: 700; letter-spacing: -0.015em; }
 .thumb { position: absolute; inset: 0; width: 1500px; height: 1000px; background: ${C.alz}; color: ${C.bone}; overflow: hidden; }
 .thumb-top { font: 700 64px/1 "Display"; letter-spacing: -0.03em; margin-bottom: 22px; }

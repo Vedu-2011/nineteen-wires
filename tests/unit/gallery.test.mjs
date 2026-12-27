@@ -10,15 +10,15 @@ import { cards, thumbnail } from "../../src/gallery.mjs";
 const root = join(import.meta.dirname, "../..");
 const json = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const people = json("data/people.json").people;
-const [v2, v3, v4] = [2, 3, 4].map((v) => json(`open-data/scores-v${v}.json`));
-const n = numbers(json("data/scores.json"), people, { v2, v3, v4 });
+const [v2, v3, v4, v6] = [2, 3, 4, 6].map((v) => json(`open-data/scores-v${v}.json`));
+const n = numbers(json("data/scores.json"), people, { v2, v3, v4, v6 });
 const list = cards(n);
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const text = (start) => { const c = list.find((x) => x.file.startsWith(start)); return `${words(c.html)} | ${c.caption}`; };
 const count = (group, call) => people.filter((p) => p.group === group && (!call || p.call === call)).length;
 
-test("twelve cards, each with a caption of 140 characters or less", () => {
-  assert.equal(list.length, 12);
+test("fourteen cards, each with a caption of 140 characters or less", () => {
+  assert.equal(list.length, 14);
   for (const c of list) assert.ok(c.caption.length <= 140, `${c.file}: ${c.caption.length}`);
 });
 
@@ -43,6 +43,18 @@ test("the coin-flip card and the front-against-back card match the later runs", 
   assert.match(text("02"), new RegExp(`${v4.people} people, Parkinson’s data \\(eyes open\\)\\. It was ${whole(v3.coin_flip.nearest_neighbor.shuffled_mean)}% on the dementia data \\(eyes closed\\)`));
   assert.match(text("11"), new RegExp(`^${v2.ten_numbers.ftd_caught} `));
   assert.match(text("11"), new RegExp(`got ${v2.ten_numbers.right} of ${v2.ten_numbers.n}\\.`));
+});
+
+test("the who-is-this card and the three-models card match the score files", () => {
+  const one = (x) => (Math.round(x * 1e4) / 100 + 1e-9).toFixed(1);
+  const { A_dementia: own, A_parkinsons: second } = v6;
+  assert.match(text("13"), new RegExp(`${one(own.all.right)}% Dementia data, ${own.people} people\\. Guessing gets ${one(own.chance)}%\\. ${one(second.all.right)}% Parkinson’s data, ${second.people} people\\. Guessing gets ${one(second.chance)}%\\.`));
+  const drawn = [...list.find((c) => c.file.startsWith("13")).html.matchAll(/<rect width="([\d.]+)"[\s\S]*?>([\d.]+)%<\/text>/g)].map((m) => [+(+m[1]).toFixed(1), m[2]]);
+  assert.deepEqual(drawn, Object.keys(own.band).flatMap((b) => [own, second].map((s) => one(s.band[b].right))).map((v) => [+(v * 14).toFixed(1), v]));
+  const cell = (usual, strict) => `${one(usual)}% Kept apart: ${one(strict)}%`;
+  const { nearest_neighbor: near, logistic } = v3.coin_flip;
+  const mean = (m) => cell(m.shuffled_mean, m.by_person_mean);
+  assert.ok(text("14").includes(`Nearest neighbor ${mean(near)} ${cell(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person)} Logistic regression ${mean(logistic)} ${mean(v6.B_parkinsons_logistic)} Random forest ${mean(v6.B_dementia_random_forest)} ${mean(v6.B_parkinsons_random_forest)}`));
 });
 
 test("every other number on a card is a published number in SOURCES.md", () => {

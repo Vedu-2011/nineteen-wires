@@ -170,7 +170,7 @@ ${liveBar("real-strict", strict, "rightway")}
 <div class="pair">
 <${h4}>Can these numbers name the person?</${h4}>
 <p id="who-says"></p>
-<p class="quiet">High here means your numbers carry who the person is. That is what a shuffled test can score on.</p>
+<p class="quiet" id="who-means">High here means your numbers carry who the person is. That is what a shuffled test can score on.</p>
 </div>
 <div class="next"><${h4}>What do I do now?</${h4}><p>Test with people kept apart and report that number.</p></div>
 <p class="quiet" id="result-size"></p>
@@ -414,7 +414,7 @@ export function how(n, assets, model) {
 <li>It also tries to name the person. It trains on the first 40% of each person’s rows, in the order they are in your file, and is tested on the last 40%. This does not change what it says about your file. If anyone has fewer than 5 rows, it says the number is rough.</li>
 <li>It uses at most 6,000 rows and 400 number columns.</li>
 </ul>
-<p>I also wrote the same maths in Python. The browser gives the same answers on all three sample files, to 4 decimals. A low coin-flip score does not prove a test is sound: a different AI, or a different mistake, could still fool it.</p>
+<p>I also wrote the maths of the two tests and the coin flips in Python. The browser gives the same answers on all three sample files, to 4 decimals. A low coin-flip score does not prove a test is sound: a different AI, or a different mistake, could still fool it.</p>
 
 <h2>The people</h2>
 <p>My own AI learned from one hospital, ${n.people} people, 95 numbers each. The recordings come from ${n.people} people at AHEPA General University Hospital of Thessaloniki in Greece: ${n.groups.alzheimers} with Alzheimer’s disease, ${n.groups.ftd} with frontotemporal dementia, and ${n.groups.healthy} healthy people. They are ${n.ageMin} to ${n.ageMax} years old. Each person sat with their eyes closed and wore 19 small wires on the scalp.</p>
@@ -501,7 +501,7 @@ ${BANDS.map(([id, name]) => `<tr><td>${name}</td><td>${n.named.own.band[id]}%</t
 <li><a href="/open-data/plan-history.bundle" download>The full history of the plans</a>, a git bundle</li>
 <li><a href="/open-data/features.py">Script that makes the 95 numbers</a></li>
 <li>Scripts that train and score: <a href="/open-data/score.py">test 1</a>, <a href="/open-data/score2.py">test 2</a>, <a href="/open-data/score3.py">test 3</a>, <a href="/open-data/run4.py">test 4</a> and <a href="/open-data/score6.py">test 6</a></li>
-<li><a href="/open-data/tool_ref.py">The checker’s maths in Python</a>, which the browser must match</li>
+<li><a href="/open-data/tool_ref.py">The two tests and the coin flips in Python</a>, which the browser must match</li>
 <li><a href="/open-data/package.py">Script that made the files for this site</a></li>
 <li>Raw scores: <a href="/open-data/scores-v1.json">test 1, every person</a>, <a href="/open-data/scores-v2.json">test 2</a>, <a href="/open-data/scores-v3.json">test 3</a>, <a href="/open-data/scores-v4.json">test 4</a> and <a href="/open-data/scores-v6.json">test 6</a></li>
 <li>The checker’s samples: <a href="/data/sample-windows.csv" download>my real windows</a>, <a href="/data/sample-second-dataset.csv" download>the second dataset</a> and <a href="/data/sample-no-leak.csv" download>the made-up file</a></li>

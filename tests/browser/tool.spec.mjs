@@ -219,6 +219,7 @@ test("a file the check does not fit gets no verdict, and the reason is right und
     await expect(page.locator("#verdict")).toHaveText("I can’t tell with this file.");
     await expect(page.locator("#result-notes")).toContainText(reason);
     await expect(page.locator("#who-says")).toHaveText(named);
+    await expect(page.locator("#who-means")).toBeVisible({ visible: name !== "one-row.csv" });
     await expect(page.locator("#verdict + #result-notes")).toBeVisible();
     await expect(page.locator("#tool-result").getByText(WARNING)).toBeVisible();
   }

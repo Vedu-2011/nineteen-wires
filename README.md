@@ -69,7 +69,7 @@ data/  ->  build.mjs  ->  dist/  (plain HTML, CSS and JavaScript, no server)
                               src/sw.js        keeps a copy so it works with the network off
 ```
 
-`open-data/tool_ref.py` is the same maths in Python. The browser must give its answers on all three sample files, to 4 decimals (`tests/unit/engine.test.mjs`).
+`open-data/tool_ref.py` is the maths of the two tests and the coin flips in Python. The browser must give its answers on all three sample files, to 4 decimals. The "name the person" counts it must match are in `TOOL-SPEC.md` (`tests/unit/engine.test.mjs`).
 
 Every test score on the page is read from `data/` and `open-data/scores-v2.json`, `-v3`, `-v4` and `-v6` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
 

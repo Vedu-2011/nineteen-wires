@@ -12,3 +12,5 @@
 - `10-how-it-works.png`: How it works: 19 wires times 5 wave speeds is 95 numbers per person. Then I test each person with a model that never saw them.
 - `11-front-against-back.png`: I looked at where the slow waves are, front against back. It caught 0 of 23 people. It failed, and I’m showing it.
 - `12-what-it-cant-do.png`: What it can’t do: it can’t diagnose anyone. I tested it on 88 people from one hospital, and no doctor has reviewed it.
+- `13-who-is-this.png`: From one 4-second piece, it named the right person 34.7% and 64.3% of the time. Guessing gets 1.1% and 0.7%.
+- `14-three-models.png`: Three kinds of AI scored well on groups I made up with coin flips. With people kept apart, all three fell back to about 50%.

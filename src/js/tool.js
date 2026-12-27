@@ -196,6 +196,7 @@ if (box) {
     const points = `${Math.abs(gap)} ${Math.abs(gap) === 1 ? "point" : "points"}`;
     $("#gap").textContent = gap === 0 ? "Less than 1 point apart." : gap > 0 ? `The usual test looks about ${points} better.` : `The strict test is about ${points} higher here.`;
     $("#guess").textContent = `Always guessing the bigger group gets ${percent1(r.bigger_group)}%.${r.real.by_person <= r.bigger_group ? " So with people kept apart, this simple model did not beat guessing." : ""}`;
+    $("#who-means").hidden = !r.who.tested;
     $("#who-says").textContent = r.who.tested
       ? `From one row, it named the right person ${percent1(r.who.share)}% of the time. Guessing gets ${percent1(r.who.guess)}%.${r.who.rough ? " Some people have fewer than 5 rows, so this number is rough." : ""}`
       : "I can’t tell. This needs at least 2 rows from a person.";

@@ -1,5 +1,6 @@
 // Makes docs/gallery/*.png and CAPTIONS.md from the data and from screenshots of the local build.
 // Usage: npm run gallery   (builds the site, serves it, takes the screenshots, draws the cards)
+// `npm run gallery -- 13 14` draws only those cards and leaves the other pictures as they are.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,13 +12,16 @@ import { cards, thumbnail, CARD_CSS } from "../src/gallery.mjs";
 const root = join(import.meta.dirname, "..");
 const read = (p) => readFileSync(join(root, p));
 const json = (p) => JSON.parse(read(p));
-const n = numbers(json("data/scores.json"), json("data/people.json").people, { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json") });
+const n = numbers(json("data/scores.json"), json("data/people.json").people, { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json"), v6: json("open-data/scores-v6.json") });
 const clip = read("data/clips/sub-085.bin");
 const him = decodeClip(clip.buffer, clip.byteOffset);
 const url = (bytes, type) => `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
 const font = (name, file) => `@font-face{font-family:"${name}";src:url(${url(read(`node_modules/@fontsource-variable/${file}`), "font/woff2")}) format("woff2");font-weight:100 900}`;
 const fonts = font("Display", "radio-canada-big/files/radio-canada-big-latin-wght-normal.woff2") + font("Text", "albert-sans/files/albert-sans-latin-wght-normal.woff2");
 
+const only = process.argv.slice(2);
+const wanted = (file) => !only.length || only.some((o) => file.startsWith(o));
+const screens = cards(n, { him }).some((c) => c.screen && wanted(c.file)) || !only.length;
 const PORT = 3017;
 const server = spawn("node", [join(root, "tests/serve.mjs"), String(PORT)], { stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve, reject) => { server.stdout.once("data", resolve); server.once("exit", () => reject(new Error(`port ${PORT} is busy`))); });
@@ -32,6 +36,7 @@ try {
   };
   const snap = async (target, options) => url(await target.screenshot({ type: "png", ...options }), "image/png");
   const shots = {};
+  if (screens) {
   const phone = await open({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, "/");
   shots.before = await snap(phone);
   await phone.locator("#reveal").click();
@@ -57,6 +62,7 @@ try {
   await tool.locator("#tool-result").waitFor();
   await tool.waitForTimeout(300);
   shots.tool = await part(tool, "#tool-out");
+  }
 
   mkdirSync(join(root, "docs/gallery"), { recursive: true });
   const draw = async (html, style, size, path, jpg) => {
@@ -81,10 +87,10 @@ try {
     await page.close();
   };
   const list = cards(n, { him, shots });
-  for (const card of list) await draw(card.html, `background:${card.bg};color:${card.ink}`, { width: 1800, height: 1200 }, `docs/gallery/${card.file}.png`);
-  await draw(thumbnail(n, { shots }), "", { width: 1500, height: 1000 }, "docs/gallery/thumbnail.png", "docs/gallery/thumbnail.jpg");
+  for (const card of list) if (wanted(card.file)) await draw(card.html, `background:${card.bg};color:${card.ink}`, { width: 1800, height: 1200 }, `docs/gallery/${card.file}.png`);
+  if (!only.length) await draw(thumbnail(n, { shots }), "", { width: 1500, height: 1000 }, "docs/gallery/thumbnail.png", "docs/gallery/thumbnail.jpg");
   writeFileSync(join(root, "docs/gallery/CAPTIONS.md"), `# Gallery captions\n\n${list.map((c) => `- \`${c.file}.png\`: ${c.caption}`).join("\n")}\n`);
-  console.log(`${list.length} cards, thumbnail and captions are in docs/gallery/`);
+  console.log(`${only.length ? `Cards ${only.join(", ")}` : `${list.length} cards, thumbnail`} and captions are in docs/gallery/`);
 } finally {
   await browser.close();
   server.kill();
