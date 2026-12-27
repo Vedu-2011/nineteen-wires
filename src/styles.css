@@ -263,6 +263,7 @@ footer { background: var(--scrub-deep); color: var(--bone); padding: 56px 0; fon
 .page h2 { font-size: 31px; line-height: 1.1; margin: 52px 0 14px; }
 .page h3 { font-size: 21px; margin: 26px 0 6px; }
 .page p + p, .page p + ul, .page .table-box + p, .page ul + p, .page table + p { margin-top: 16px; }
+.page a { overflow-wrap: anywhere; }
 code { font: 0.88em ui-monospace, Menlo, monospace; background: var(--paper-down); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin: 22px 0; }
 caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
