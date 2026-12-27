@@ -192,7 +192,7 @@ test("scoreboard, leak and who sections settle on their final numbers", async ({
     await page.waitForTimeout(1100);
     await shot(page, info, `${n}-${id}`);
   }
-  for (const [i, n] of ["48", "38", "47", "16"].entries()) {
+  for (const [i, n] of ["91", "16", "48"].entries()) {
     const number = page.locator("[data-count]").nth(i);
     await number.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1000);
@@ -236,6 +236,7 @@ test("reduced motion: the trace is drawn whole and stays still until Play", asyn
 });
 
 test("works with the network off after the first load", async ({ page, context }) => {
+  test.setTimeout(120000);
   await page.goto("/");
   await page.waitForFunction(() => document.documentElement.dataset.pack === "yes");
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -249,11 +250,22 @@ test("works with the network off after the first load", async ({ page, context }
   await page.locator('.dot[data-id="sub-050"]').click();
   await expect(page.locator("#clip-error")).toBeHidden();
   await expect(page.locator("#ratio")).toHaveText(/^\d\.\d×$/);
+  await page.locator("#flip").click();
+  await expect(page.locator("#flip-says")).toContainText("The usual test scored", { timeout: 15000 });
   await page.goto("/how/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How it works");
+  // The checker and all three samples work offline too.
+  await page.goto("/check/");
+  for (const [name, usual] of [["sample-windows", "66.0%"], ["sample-no-leak", "47.5%"], ["sample-second-dataset", "90.7%"]]) {
+    await page.locator(`[data-sample="${name}"]`).click();
+    await expect(page.locator("#coin-usual")).toHaveText(usual, { timeout: 60000 });
+    await expect(page.locator("#tool-result")).toBeVisible();
+  }
+  await page.locator("#file").setInputFiles("data/sample-no-leak.csv");
+  await expect(page.locator("#result-name")).toHaveText("sample-no-leak.csv", { timeout: 15000 });
 });
 
-for (const path of ["/", "/how/", "/privacy/"]) {
+for (const path of ["/", "/check/", "/how/", "/privacy/"]) {
   test(`${path} no accessibility problems, no sideways scroll, links work`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);

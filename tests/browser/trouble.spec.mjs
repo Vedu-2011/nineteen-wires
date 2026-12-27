@@ -83,8 +83,8 @@ test("if the page's code never arrives, both empty places say to reload", async 
 test("with JavaScript off, the page still gives his real diagnosis", async ({ browser }, info) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: info.project.use.viewport, baseURL: "http://127.0.0.1:3017" });
   await page.goto("/");
-  await expect(page.locator("noscript p")).toContainText("His real diagnosis is frontotemporal dementia, a different disease. My AI was wrong.");
-  await expect(page.locator("noscript p")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#first noscript p")).toContainText("His real diagnosis is frontotemporal dementia, a different disease. My AI was wrong.");
+  await expect(page.locator("#first noscript p")).toBeInViewport({ ratio: 1 });
   for (const id of ["#reveal", "#person", "#people-wait", "#hero-wait", ".filters"]) await expect(page.locator(id)).toBeHidden();
   await page.screenshot({ path: `docs/shots/8-no-javascript-${info.project.name === "phone" ? 375 : 1440}.png` });
   await page.close();
@@ -92,9 +92,9 @@ test("with JavaScript off, the page still gives his real diagnosis", async ({ br
 
 test("no page is wider than a 320-pixel screen, and the menu stays on it", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/", "/how/", "/privacy/"]) {
+  for (const path of ["/", "/check/", "/how/", "/privacy/"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
-    await expect(page.locator("header").getByRole("link", { name: "How it works" })).toBeInViewport({ ratio: 1 });
+    for (const name of ["Check your numbers", "How it works"]) await expect(page.locator("header").getByRole("link", { name })).toBeInViewport({ ratio: 1 });
   }
 });

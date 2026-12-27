@@ -1,4 +1,4 @@
-// "Check your own test": reads a CSV and runs the usual test and the strict test on it.
+// "Check your own numbers": reads a CSV and runs the usual test and the strict test on it.
 // The maths is fixed in TOOL-SPEC.md and must match open-data/tool_ref.py to 4 decimals.
 // No page access and no network here, so the unit tests can run it in Node.
 

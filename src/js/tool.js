@@ -1,4 +1,4 @@
-// "Flip the coins" and "Check your own test". The maths runs in a worker (worker.js + engine.js), never on the page.
+// "Flip the coins" and "Check your own numbers". The maths runs in a worker (worker.js + engine.js), never on the page.
 import { percent1 } from "./engine.js";
 import { reducedMotion } from "./trace.js";
 
@@ -117,7 +117,7 @@ if (coinsBox) {
   });
 }
 
-// ---------- check your own test ----------
+// ---------- check your own numbers ----------
 const box = $("#check");
 if (box) {
   const input = $("#file");

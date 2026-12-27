@@ -13,6 +13,7 @@ test("the content policy allows this site's own files only", () => {
   const policy = Object.fromEntries(vercel["Content-Security-Policy"].split("; ").map((p) => { const [name, ...values] = p.split(" "); return [name, values.join(" ")]; }));
   assert.equal(policy["default-src"], "'none'");
   for (const [name, value] of Object.entries(policy)) assert.match(value, /^'(none|self)'$/, name);
+  assert.equal(policy["worker-src"], "'self'");
   for (const name of ["object-src", "base-uri", "form-action", "frame-ancestors"]) assert.equal(policy[name], "'none'", name);
   assert.equal(vercel["X-Content-Type-Options"], "nosniff");
   assert.equal(vercel["X-Frame-Options"], "DENY");
@@ -21,12 +22,12 @@ test("the content policy allows this site's own files only", () => {
 });
 
 test("no page has inline script or style, and no page code writes HTML from text", () => {
-  for (const page of ["index.html", "how/index.html", "privacy/index.html", "404.html"]) {
+  for (const page of ["index.html", "check/index.html", "how/index.html", "privacy/index.html", "404.html"]) {
     const html = read(`dist/${page}`);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=|javascript:/i, page);
-    for (const [, src] of html.matchAll(/<script[^>]*src="([^"]+)"/g)) assert.match(src, /^\/a\/[0-9a-f]{10}\/app\.js$/);
+    for (const [, src] of html.matchAll(/<script[^>]*src="([^"]+)"/g)) assert.match(src, /^\/a\/[0-9a-f]{10}\/(app|tool)\.js$/);
   }
-  for (const file of ["app.js", "trace.js", "eeg.js"]) assert.doesNotMatch(read(`src/js/${file}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|createContextualFragment/, file);
+  for (const file of ["app.js", "trace.js", "eeg.js", "tool.js", "worker.js", "engine.js"]) assert.doesNotMatch(read(`src/js/${file}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|createContextualFragment/, file);
 });
 
 test("no browser may keep a file without asking again, so a short outage never sticks", () => {

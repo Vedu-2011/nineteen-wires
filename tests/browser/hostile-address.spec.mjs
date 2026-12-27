@@ -32,6 +32,9 @@ async function open(page, address) {
   page.on("console", (m) => { if (m.type() === "error") seen.problems.push(m.text()); });
   await page.goto(address);
   await page.waitForFunction(() => document.documentElement.dataset.pack === "yes");
+  // The coin flips sit just below the first screen, so their worker and sample always load as well.
+  await expect.poll(() => ["worker.js", "engine.js", "sample-windows.csv"].every((f) => seen.requests.some((u) => u.endsWith(f)))).toBe(true);
+  await page.waitForLoadState("networkidle");
   seen.files = [...new Set(seen.requests.map((u) => new URL(u)).map((u) => u.origin + u.pathname))].sort();
   return seen;
 }
@@ -48,7 +51,7 @@ test("a hostile name in the address changes nothing on the page", async ({ brows
   const normal = await open(normalPage, "/");
   const normalMarkup = await markup(normalPage);
   expect(normal.problems).toEqual([]);
-  expect(normal.files.every((f) => /^http:\/\/127\.0\.0\.1:3017\/(a\/[0-9a-f]{10}\/[\w.]+|icon\.svg)?$/.test(f)), normal.files.join(" ")).toBe(true);
+  expect(normal.files.every((f) => /^http:\/\/127\.0\.0\.1:3017\/(a\/[0-9a-f]{10}\/[\w.]+|icon\.svg|data\/sample-windows\.csv)?$/.test(f)), normal.files.join(" ")).toBe(true);
   await normalPage.close();
 
   for (const [name, value] of Object.entries(VALUES)) {
