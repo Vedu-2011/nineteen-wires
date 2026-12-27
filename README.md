@@ -1,8 +1,13 @@
 # Nineteen Wires
 
-**My AI is 99.9% sure a real 64-year-old man has Alzheimer's. He has frontotemporal dementia, a different disease.**
+**A trust test for brain-wave AI. The usual test gave an AI 91% for two groups I made up with coin flips.**
 
-This site shows the brain waves of 88 real people, what my AI guessed for each one, and where it was wrong. You can tap any person and see 10 seconds of their recording. The slow-wave meter is worked out in your browser from those same waves.
+It is for a student or researcher who just got a high score from a brain-wave AI, and for the patient who gets the wrong answer if that score can't be trusted.
+
+1. **The man.** My AI is 99.9% sure a real 64-year-old man has Alzheimer's. He has frontotemporal dementia, a different disease.
+2. **Flip the coins.** Each recording is cut into short pieces. Shuffling the pieces puts the same person on both sides of the test, so an AI can score well just by recognizing the person. Press the button and both tests run live in your browser on groups that mean nothing.
+3. **Check your own numbers** (`/check/`). Bring a CSV. It doesn't run your model. It runs a simple model of its own on your numbers, two ways, and says if they can recognize people. The file stays on your device.
+4. **My own AI, tested.** The brain waves of 88 real people, what my AI guessed for each one, and where it was wrong.
 
 Research demo, not a diagnosis.
 
@@ -12,13 +17,26 @@ Research demo, not a diagnosis.
 
 | Question | Result |
 |---|---|
+| Coin-flip groups, second dataset (Parkinson's, 149 people, eyes open) | Usual test 90.7%, people kept apart 49.7% |
+| Coin-flip groups, dementia data (88 people, eyes closed) | Usual test 73.3%, people kept apart 50.1% |
+| Real groups, second dataset | Usual test 93.2%, people kept apart 63.8%. Always saying Parkinson's gets 67.1% (100 of 149), so this simple model did not beat guessing. |
 | Alzheimer's or healthy? | 48 of 65 right. Always saying "Alzheimer's" gets 36 of 65. The true score is probably between 63% and 85% (the 95% range). |
 | When it is sure | 38 of 45 right. It says "can't tell" for the other 20. |
 | One number alone (how slow the waves are) | 47 of 65. My AI uses 95 numbers and did not clearly beat it. |
 | People with frontotemporal dementia | It puts 16 of 23 on the Alzheimer's side when it has to answer (50% cut), and flags 13 when it may say "can't tell". |
 | Same person in training and test (the wrong way) | 82.3% instead of 72.8% (single 4-second pieces, simpler model) |
+| Front against back (a second look, after the first results) | 33 of 59. It caught 0 of the 23 people with frontotemporal dementia. It did not help. |
 
-I wrote the test plan before I saw any score: `open-data/PLAN.md`, with its time stamp in `open-data/PLAN-commit-log.txt`. The plan was committed at 22:30 UTC on December 26, 2026, before the scores file existed. To check, run `git clone open-data/plan-history.bundle` and read its `git log`. A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
+I ran four tests and wrote each plan before I saw its scores. The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
+
+| Test | Plan saved | Scores saved |
+|---|---|---|
+| 1. Alzheimer's or healthy (`PLAN.md`) | Dec 26, 22:30 | after the plan, not in that history |
+| 2. Front against back (`PLAN-2.md`) | Dec 27, 02:00 | Dec 27, 02:01 |
+| 3. Coin flips (`PLAN-3.md`) | Dec 27, 02:01 | Dec 27, 02:13 |
+| 4. Second dataset (`PLAN-4.md`) | Dec 27, 02:25 | Dec 27, 02:26 |
+
+ A commit time comes from the computer that made it, so this shows the order I worked in, not proof to a stranger.
 
 ## How it works
 
@@ -30,10 +48,14 @@ OpenNeuro ds004504 (88 people, 19 wires)
 data/  ->  build.mjs  ->  dist/  (plain HTML, CSS and JavaScript, no server)
                               src/js/eeg.js    reads a clip, works out the slow-wave meter
                               src/js/trace.js  draws the 19 lines
+                              src/js/engine.js the checker's maths (runs in worker.js, off the page)
+                              src/js/tool.js   the coin flips and the checker on the page
                               src/sw.js        keeps a copy so it works with the network off
 ```
 
-Every test score on the page is worked out from `data/scores.json` and `data/people.json` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
+`open-data/tool_ref.py` is the same maths in Python. The browser must give its answers on all three sample files, to 4 decimals (`tests/unit/engine.test.mjs`).
+
+Every test score on the page is read from `data/` and `open-data/scores-v2.json` to `scores-v4.json` in `src/numbers.mjs`. A test works them out a second way and compares. The outside facts and their links are listed in `SOURCES.md`.
 
 ## Run it
 
@@ -66,13 +88,16 @@ python code/score.py       # makes code/scores-v1.json, compare it with open-dat
 
 ## What is weak
 
-- 88 people, one hospital, one recording each, already cleaned.
+- My AI: 88 people, one hospital, one recording each, already cleaned.
+- The checker uses one simple model and looks for one mistake. "No problem found" can still be wrong: a stronger model might recognize people from numbers this one can't.
 - It cannot tell the two diseases apart: 36 of 59, the same as always guessing Alzheimer's.
 - No doctor has reviewed it.
 
 ## Data credit
 
 Miltiadous A, and others. "A Dataset of Scalp EEG Recordings of Alzheimer's Disease, Frontotemporal Dementia and Healthy Subjects from Routine EEG." *Data*, 2023. https://doi.org/10.3390/data8060095. OpenNeuro ds004504, version 1.0.9, CC0. The people in it are real patients. Please do not try to find out who they are.
+
+Second dataset: Arun Singh, Rachel Cole, Arturo Espinoza, Jim Cavanagh, Nandakumar Narayanan. "Rest eyes open." OpenNeuro ds004584, version 1.0.0, CC0. https://doi.org/10.18112/openneuro.ds004584.v1.0.0. `data/sample-second-dataset.csv` holds numbers I worked out from it.
 
 Fonts: Radio Canada Big and Albert Sans (SIL Open Font License). Code: MIT.
 

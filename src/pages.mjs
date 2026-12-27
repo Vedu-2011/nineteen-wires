@@ -40,7 +40,7 @@ ${home ? `<link rel="modulepreload" href="${assets}eeg.js"><link rel="moduleprel
 <a class="skip" href="#main">Skip to the page</a>
 <header class="bar"><div class="wrap">
 <a class="brand" href="/"${path === "/" ? ' aria-current="page"' : ""}><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 4h6l2-3 3 6 2-3h13M1 10h9l2-4 3 8 2-4h10M1 16h4l2-3 3 6 2-3h15"/></svg>Nineteen Wires</a>
-<nav aria-label="Main"><a href="/check/"${path === "/check/" ? ' aria-current="page"' : ""}>Check your numbers</a><a href="${at("people")}">All 88 people</a><a href="${at("score")}">Scoreboard</a><a href="/how/"${path === "/how/" ? ' aria-current="page"' : ""}>How it works</a></nav>
+<nav aria-label="Main"><a href="/check/"${path === "/check/" ? ' aria-current="page"' : ""}>Check<span class="wide"> your numbers</span></a><a href="${at("people")}">All 88 people</a><a href="${at("score")}">Scoreboard</a><a href="/how/"${path === "/how/" ? ' aria-current="page"' : ""}>How it works</a></nav>
 </div></header>
 <main id="main">
 ${body}
@@ -88,7 +88,7 @@ const coinFlips = (sampleBytes) => `<section class="coins" id="coins" aria-label
 <div class="wrap">
 <div class="grid heading">
 <h2 id="coins-title">I made up two groups with coin flips. The usual test still “found” them.</h2>
-<div class="intro"><p>${PIECES}</p><p>Here are 65 of the real people, 30 pieces each. Give every person a coin flip. The groups mean nothing, so an honest test should score about 50%, the same as guessing.</p></div>
+<div class="intro"><p>${PIECES}</p><p>Here are 65 of the real people, 30 pieces (windows) each. Give every person a coin flip. The groups mean nothing, so an honest test should score about 50%, the same as guessing.</p></div>
 </div>
 <div class="grid coin-play">
 <div class="coin-side">
@@ -228,7 +228,7 @@ ${coinFlips(bytes["sample-windows"])}
 <div class="set"><h3>Dementia data, ${n.coins.own.people} people, eyes closed</h3><p class="quiet">Average of ${n.coins.own.rounds} rounds of coin flips</p>
 ${bar(usual, "wrongway", n.coins.own.usual)}
 ${bar(strict, "rightway", n.coins.own.strict)}
-<p class="quiet">The usual test gave ${n.coins.own.range[0]}% to ${n.coins.own.range[1]}%. A second kind of AI (logistic regression) got ${n.coins.logistic.usual}% and ${n.coins.logistic.strict}%.</p></div>
+<p class="quiet">The usual test gave ${n.coins.own.range[0]}% to ${n.coins.own.range[1]}%. These are for the simplest AI (nearest neighbor). Another kind (logistic regression) got ${n.coins.logistic.usual}% and ${n.coins.logistic.strict}%.</p></div>
 <div class="set"><h3>Parkinson’s data, ${n.coins.second.people} people, eyes open</h3><p class="quiet">Average of ${n.coins.second.rounds} rounds of coin flips</p>
 ${bar(usual, "wrongway", n.coins.second.usual)}
 ${bar(strict, "rightway", n.coins.second.strict)}
@@ -236,7 +236,7 @@ ${bar(strict, "rightway", n.coins.second.strict)}
 </div>
 <div class="grid sets real-labels">
 <div class="set"><h3>With the real diagnoses, the same mistake makes an AI look ${n.leak.gap} points better</h3>
-<p>Alzheimer’s or healthy, ${n.leak.windows} single pieces of recording, 4 seconds each. My second kind of AI (nearest neighbor) got ${n.near.usual}% and ${n.near.strict}%.</p>
+<p>Alzheimer’s or healthy, ${n.leak.windows} single pieces of recording, 4 seconds each. The bars are for logistic regression. Nearest neighbor got ${n.near.usual}% and ${n.near.strict}%.</p>
 <p>A review looked at 63 papers that used AI on brain waves. ${link(LINKS.leak, "Only 17 clearly avoided this mistake.")}</p></div>
 <div class="set">
 ${bar("Usual test, same person in training and test:", "wrongway", n.leak.mixed)}
@@ -308,7 +308,7 @@ ${finding({ ...counted(n.main.right, n.main.n), title: "Alzheimer’s or healthy
 <li><b>${n.main.low}% to ${n.main.high}%</b><span>The group is small, so the true score behind ${n.main.right} of ${n.main.n} is probably in this range (the 95% range).</span></li>
 <li><b>${n.sure.right} of ${n.sure.n}</b><span>Right when it may say “can’t tell”. It says that for the other ${n.sure.silent}.</span></li>
 <li><b>${n.versus.right} of ${n.versus.n}</b><span>Right when asked to tell Alzheimer’s and frontotemporal dementia apart. Always guessing Alzheimer’s gets the same.</span></li>
-<li><b>${n.place.right} of ${n.place.n}</b><span>I then looked at WHERE the slow waves are, front against back. It did not help: ${n.place.right} of ${n.place.n}, and it caught ${n.place.caught} people with frontotemporal dementia. This was a second look after the first results.</span></li>
+<li><b>${n.place.right} of ${n.place.n}</b><span>I then looked at WHERE the slow waves are, front against back. It did not help: ${n.place.right} of ${n.place.n}, and it caught ${n.place.caught.replace("of ", "of the ")} people with frontotemporal dementia. This was a second look after the first results.</span></li>
 <li><b>${n.second.usual}%, then ${n.second.strict}%</b><span>Parkinson’s or not, on the second dataset: usual test, then strict test. Always saying Parkinson’s gets ${n.second.always}% (${n.second.sick} of ${n.second.people}), so with people kept apart this simple model did not beat guessing.</span></li>
 </ul>
 </div>

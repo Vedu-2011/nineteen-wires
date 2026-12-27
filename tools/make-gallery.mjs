@@ -11,7 +11,7 @@ import { cards, thumbnail, CARD_CSS } from "../src/gallery.mjs";
 const root = join(import.meta.dirname, "..");
 const read = (p) => readFileSync(join(root, p));
 const json = (p) => JSON.parse(read(p));
-const n = numbers(json("data/scores.json"), json("data/people.json").people);
+const n = numbers(json("data/scores.json"), json("data/people.json").people, { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json") });
 const clip = read("data/clips/sub-085.bin");
 const him = decodeClip(clip.buffer, clip.byteOffset);
 const url = (bytes, type) => `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
@@ -43,8 +43,6 @@ try {
   await laptop.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
   await laptop.waitForTimeout(300);
   shots.laptop = await snap(laptop);
-  const right = json("data/people.json").people.filter((p) => p.group === "healthy" && p.call === "healthy")[0];
-  const people = await open({ viewport: { width: 1440, height: 1600 }, deviceScaleFactor: 2 }, `/?person=${right.id}`);
   // Whole pixels only, so no sliver of the page shows at the edge.
   const part = async (page, id) => {
     await page.locator(id).scrollIntoViewIfNeeded();
@@ -52,9 +50,13 @@ try {
     const x = Math.ceil(b.x), y = Math.ceil(b.y);
     return snap(page, { clip: { x, y, width: Math.floor(b.x + b.width) - x, height: Math.floor(b.y + b.height) - y - 1 } });
   };
-  shots.person = await part(people, "#person");
   const small = await open({ viewport: { width: 375, height: 1600 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, "/");
   shots.chart = await part(small, "#chart");
+  const tool = await open({ viewport: { width: 1200, height: 1600 }, deviceScaleFactor: 2 }, "/");
+  await tool.locator("[data-sample=sample-windows]").click();
+  await tool.locator("#tool-result").waitFor();
+  await tool.waitForTimeout(300);
+  shots.tool = await part(tool, "#tool-out");
 
   mkdirSync(join(root, "docs/gallery"), { recursive: true });
   const draw = async (html, style, size, path, jpg) => {

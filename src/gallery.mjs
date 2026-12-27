@@ -32,13 +32,18 @@ export function cards(n, { him = [], shots = {} } = {}) {
 <div class="safe middle"><p class="h2">My AI was</p><p class="huge">${n.him.sure}%</p><p class="h1">sure he had Alzheimer’s.<br>He didn’t.</p><p class="note">${NOT}</p></div>`,
     },
     {
-      file: "02-one-tap", bg: C.ftd, ink: C.ink, screen: true,
-      caption: "The first screen on a phone, before and after one tap. The lines are his real brain waves.",
-      html: `<div class="safe top"><h1 class="h1 center">One tap shows what he really had</h1></div>
-<div class="phones"><div><p>Before</p><img src="${shots.before}"></div><div><p>After</p><img src="${shots.after}"></div></div>`,
+      file: "02-coin-flips", bg: C.ftd, ink: C.ink, screen: false,
+      caption: `${n.coins.second.whole}%: what the usual test gave an AI for two groups I made up with coin flips. Keeping people apart gave ${n.coins.second.strict}%.`,
+      html: `<div class="safe middle"><p class="huge">${n.coins.second.whole}%</p><h1 class="h2">what the usual test gave an AI for two groups I made up with coin flips</h1>
+<p class="note">${n.coins.second.people} people, Parkinson’s data (eyes open). It was ${n.coins.own.whole}% on the dementia data (eyes closed). An honest test gives about 50%.</p></div>`,
     },
     {
-      file: "03-the-other-disease", bg: C.scrub, ink: C.bone, screen: false,
+      file: "03-check-your-own-numbers", bg: C.down, ink: C.ink, screen: true,
+      caption: "Check your own numbers: it runs a simple model of its own on your table, two ways. Your file stays on your device.",
+      html: `<div class="safe split"><div class="words"><h1 class="h1">Can your numbers recognize people?</h1><p class="body">Then a shuffled test score on them can’t be trusted. Check in your browser.</p><p class="body">This is the real answer for my own data.</p></div><img class="panel" src="${shots.tool}"></div>`,
+    },
+    {
+      file: "04-the-other-disease", bg: C.scrub, ink: C.bone, screen: false,
       caption: `${n.groups.ftd} people had a disease my AI was never taught. It flagged ${f.alzheimers} of them as Alzheimer’s.`,
       html: `<div class="safe middle"><p class="big">${f.alzheimers} <small>of ${n.groups.ftd}</small></p><h1 class="h2">people with frontotemporal dementia were flagged as Alzheimer’s</h1>
 ${svg(1350, 330, Array.from({ length: n.groups.ftd }, (_, i) => {
@@ -49,19 +54,27 @@ ${svg(1350, 330, Array.from({ length: n.groups.ftd }, (_, i) => {
 <p class="note">My AI was never taught this disease. ${NOT}</p></div>`,
     },
     {
-      file: "04-all-88-people", bg: C.down, ink: C.ink, screen: true,
+      file: "05-one-tap", bg: C.healthy, ink: "#fff", screen: true,
+      caption: "The first screen on a phone, before and after one tap. The lines are his real brain waves.",
+      html: `<div class="safe top"><h1 class="h1 center">One tap shows what he really had</h1></div>
+<div class="phones"><div><p>Before</p><img src="${shots.before}"></div><div><p>After</p><img src="${shots.after}"></div></div>`,
+    },
+    {
+      file: "06-all-88-people", bg: C.down, ink: C.ink, screen: true,
       caption: `All ${n.people} people, and where my AI put each one. The recordings are public, anonymous and free to use (CC0).`,
       html: `<div class="safe split"><div class="words"><h1 class="h1">${n.people} real people. Where my AI put each one.</h1>
 <p class="body">Public, anonymous recordings, free for anyone to use (CC0).</p>
 <p class="body">Data: Miltiadous and others, 2023, OpenNeuro ds004504.</p></div><img class="chart" src="${shots.chart}"></div>`,
     },
     {
-      file: "05-tap-anyone", bg: C.healthy, ink: "#fff", screen: true,
-      caption: "Tap anyone to see 10 seconds of their brain waves, my AI’s answer and the real diagnosis.",
-      html: `<div class="safe split"><div class="words"><h1 class="h1">Tap anyone. See their real brain waves.</h1><p class="body">Then see what my AI said, and what the doctors found.</p></div><img class="panel" src="${shots.person}"></div>`,
+      file: "07-the-wrong-test", bg: C.alz, ink: C.bone, screen: false,
+      caption: `Testing on people the AI has already seen makes it look ${n.leak.gap} points better than it is.`,
+      html: `<div class="safe middle"><h1 class="h1">Test an AI the wrong way and it looks ${n.leak.gap} points better</h1>
+${[[n.leak.mixed, C.ftd, "Wrong way: same person in training and test"], [n.leak.apart, C.bone, "Honest way: people kept apart"]].map(([v, color, words]) => `<div class="bar"><p class="number">${v}%</p>${svg(1350, 90, `<rect width="1350" height="90" rx="8" fill="${C.alzDeep}"/><rect width="${13.5 * v}" height="90" rx="8" fill="${color}"/>`, "display:block")}<p class="body">${words}</p></div>`).join("")}
+<p class="note">${n.leak.windows} pieces of recording, 4 seconds each.</p></div>`,
     },
     {
-      file: "06-one-number", bg: C.paper, ink: C.ink, screen: false,
+      file: "08-one-number", bg: C.paper, ink: C.ink, screen: false,
       caption: `My AI uses 95 numbers and got ${n.main.right} of ${n.main.n}. One number, how slow the waves are, got ${n.one.right}.`,
       html: `<div class="safe middle"><h1 class="h1">95 numbers did not clearly beat one</h1>
 <div class="two"><div><p class="big">${n.main.right} <small>of ${n.main.n}</small></p>${strokes(n.main.right, n.main.n, C.top, "#c9d5c4")}<p class="body">My AI, with 95 numbers per person</p></div>
@@ -69,7 +82,7 @@ ${svg(1350, 330, Array.from({ length: n.groups.ftd }, (_, i) => {
 <p class="note">Alzheimer’s or healthy? Always saying “Alzheimer’s” gets ${n.main.always} of ${n.main.n}.</p></div>`,
     },
     {
-      file: "07-cant-tell", bg: C.top, ink: C.bone, screen: false,
+      file: "09-cant-tell", bg: C.top, ink: C.bone, screen: false,
       caption: `When it is not sure, my AI says “can’t tell”. For the ${n.sure.n} people it did answer, it got ${n.sure.right} right.`,
       html: `<div class="safe middle"><p class="big">${n.sure.right} <small>of ${n.sure.n}</small></p><h1 class="h2">right, when it is allowed to say “can’t tell”</h1>
 ${svg(1350, 440, Array.from({ length: n.sure.n + n.sure.silent }, (_, i) => {
@@ -82,14 +95,7 @@ ${svg(1350, 440, Array.from({ length: n.sure.n + n.sure.silent }, (_, i) => {
 <p class="note">Alzheimer’s or healthy, ${n.main.n} people. ${NOT}</p></div>`,
     },
     {
-      file: "08-the-wrong-test", bg: C.alz, ink: C.bone, screen: false,
-      caption: `Testing on people the AI has already seen makes it look ${n.leak.gap} points better than it is.`,
-      html: `<div class="safe middle"><h1 class="h1">Test an AI the wrong way and it looks ${n.leak.gap} points better</h1>
-${[[n.leak.mixed, C.ftd, "Wrong way: same person in training and test"], [n.leak.apart, C.bone, "Honest way: people kept apart"]].map(([v, color, words]) => `<div class="bar"><p class="number">${v}%</p>${svg(1350, 90, `<rect width="1350" height="90" rx="8" fill="${C.alzDeep}"/><rect width="${13.5 * v}" height="90" rx="8" fill="${color}"/>`, "display:block")}<p class="body">${words}</p></div>`).join("")}
-<p class="note">${n.leak.windows} pieces of recording, 4 seconds each.</p></div>`,
-    },
-    {
-      file: "09-how-it-works", bg: C.scrub, ink: C.bone, screen: false,
+      file: "10-how-it-works", bg: C.scrub, ink: C.bone, screen: false,
       caption: `How it works: 19 wires times 5 wave speeds is 95 numbers per person. Then I test each person with a model that never saw them.`,
       html: `<div class="safe middle"><h1 class="h1">How my AI reads brain waves</h1>
 <div class="flow"><div>${wavesSvg(him, { w: 400, h: 330, color: C.bone, line: 2.4, pad: 24, to: 260 })}<p class="number">19 wires</p><p class="body">on the scalp</p></div>
@@ -98,7 +104,14 @@ ${[[n.leak.mixed, C.ftd, "Wrong way: same person in training and test"], [n.leak
 <p class="h2 last">Then I leave one person out, train on the rest, and test on the one it never saw.</p></div>`,
     },
     {
-      file: "10-what-it-cant-do", bg: C.ftd, ink: C.ink, screen: false,
+      file: "11-front-against-back", bg: C.scrub, ink: C.bone, screen: false,
+      caption: `I looked at where the slow waves are, front against back. It caught ${n.place.caught} people. It failed, and I’m showing it.`,
+      html: `<div class="safe middle"><p class="big">${n.place.caught.replace(/ (of \d+)/, " <small>$1</small>")}</p><h1 class="h2">people with frontotemporal dementia caught by looking at the front and back of the head</h1>
+<p class="body gap">The second thing I tried also failed, and I’m showing it.</p>
+<p class="note">Overall it got ${n.place.right} of ${n.place.n}. Always saying “Alzheimer’s” gets ${n.versus.right}. ${NOT}</p></div>`,
+    },
+    {
+      file: "12-what-it-cant-do", bg: C.ftd, ink: C.ink, screen: false,
       caption: `What it can’t do: it can’t diagnose anyone. I tested it on ${n.people} people from one hospital, and no doctor has reviewed it.`,
       html: `<div class="safe middle"><h1 class="h0">What it can’t do</h1>
 <ul class="limits"><li>It can’t diagnose anyone.</li><li>I only tested it on ${n.people} people.</li><li>They all came from one hospital.</li><li>No doctor has reviewed it.</li><li>It can’t tell the two diseases apart.</li></ul>
@@ -122,6 +135,7 @@ h1, .h0, .h1, .h2, .huge, .big, .number, .thumb-number, .thumb-line { font-famil
 .huge { font-size: 520px; line-height: 0.9; letter-spacing: -0.055em; margin: 6px 0 36px -16px; }
 .big { font-size: 270px; line-height: 0.95; letter-spacing: -0.02em; margin-left: -8px; white-space: nowrap; } .big small { font-size: 0.42em; font-weight: 600; letter-spacing: -0.02em; }
 .number { font-size: 76px; line-height: 1.1; } .body { font-size: 48px; line-height: 1.28; } .note { font-size: 42px; margin-top: 40px; }
+.gap { margin-top: 40px; font-weight: 700; }
 .key { display: flex; gap: 60px; font-size: 50px; font-weight: 600; margin-top: 10px; } .key span { display: flex; align-items: center; gap: 16px; }
 .phones { position: absolute; left: 0; right: 0; top: 222px; display: flex; justify-content: center; gap: 90px; font-weight: 700; font-size: 50px; text-align: center; }
 .phones img { display: block; width: 580px; margin-top: 12px; border-radius: 40px; box-shadow: 0 30px 70px rgb(60 40 0 / 0.4); }

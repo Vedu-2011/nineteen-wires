@@ -25,3 +25,31 @@ From data/scores.json. This was the first and only scoring. The plan was committ
 6. Slowing in Alzheimer's is textbook: EEG in Alzheimer's shows "an increase of widespread delta and theta activity as well as a reduction in posterior alpha and beta activity." Tsolaki and others, Electroencephalogram and Alzheimer's Disease: Clinical and Research Approaches, International Journal of Alzheimer's Disease, 2014. https://doi.org/10.1155/2014/349249
 7. That same review says the EEG is "usually normal" in frontotemporal dementia, so I do not claim that the disease slows brain waves in general. What I measured in this data: the theta/alpha number (whole recording, middle person of each group) was 1.40 for healthy, 2.91 for Alzheimer's and 2.30 for frontotemporal dementia; 21 of the 23 frontotemporal people were above the healthy group's middle value. In these recordings, the people with frontotemporal dementia had slower rhythms too, so the AI put most of them on the Alzheimer's side.
 8. Ages in the data: healthy 57 to 78, Alzheimer's 49 to 79, frontotemporal 44 to 78.
+
+# More of my numbers (second and third runs, each with its plan committed before its scores; open-data/PLAN-2.md, PLAN-3.md, scores-v2.json, scores-v3.json)
+
+Run 2, front against back (Alzheimer's vs frontotemporal, 59 people, done AFTER seeing run 1; always say that):
+- 10 numbers (front/back ratio of each rhythm + overall share of each rhythm): 33 of 59 right. Always saying Alzheimer's gets 36 of 59. It caught 0 of the 23 people with frontotemporal dementia.
+- Front/back ratios only (5 numbers): 31 of 59, also 0 of 23.
+- Plain result: looking at WHERE the slow waves are did not help either. On these recordings my AI cannot tell the two diseases apart.
+
+Run 3, the coin-flip test (all 88 people, 17,419 four-second windows, 20 different coin-flip labelings; each person gets "heads" or "tails" at random, so there is nothing real to learn):
+- Nearest-neighbor model: usual test (windows shuffled) 73.3% on average (lowest 72.1%, highest 74.6%). Strict test (people kept apart) 50.1% (47.2% to 52.4%).
+- Logistic regression: usual test 68.3% (66.8% to 71.0%). Strict test 50.9% (47.2% to 54.2%).
+- Real labels (Alzheimer's vs healthy, 13,282 windows), nearest-neighbor model: usual test 81.0%, strict test 62.2%. (Logistic regression, from run 1: 82.3% and 72.8%.)
+- Plain result: an AI "scored" 73% at telling apart two groups I made up with coin flips, because it recognizes whose brain waves a window came from. Any shuffled-window score on data like this includes that.
+
+Why 73.8% and 72.8% are different numbers: 73.8% (48 of 65) scores whole PEOPLE, one answer per person from their whole recording. 72.8% scores single 4-second WINDOWS with people kept apart. Different questions, so they are not compared with each other. Say this in one line wherever both appear.
+
+Tool samples: on data/sample-windows.csv the tool must show usual 74.2%, strict 61.3%, coin flips 66.0% usual and 46.9% strict (5 repeats). On the made-up no-leak file: see its reference file.
+
+# Run 4: the tester on a second public dataset (plan committed before its scores: open-data/PLAN-4.md, run4.py, scores-v4.json)
+
+Data: OpenNeuro ds004584 v1.0.0, CC0, "Rest eyes open". 149 people: 100 with Parkinson's disease, 49 controls. Authors listed on the dataset: Arun Singh, Rachel Cole, Arturo Espinoza, Jim Cavanagh, Nandakumar Narayanan. https://openneuro.org/datasets/ds004584 (doi:10.18112/openneuro.ds004584.v1.0.0). Raw recordings, no cleaning. A different disease, different labs, different equipment from run 1.
+Features: same recipe, 18 of the 19 standard channels (Pz is not in this dataset), 30 four-second windows per person = 4,470 rows, 90 numbers each. All 149 people used.
+
+Results, exact tool maths (nearest neighbor):
+- Real labels (Parkinson's vs control): usual test 93.2%, strict test 63.8%. Always saying Parkinson's would get 67.1% (100 of 149), so with people kept apart this simple model did NOT beat always guessing. Say that.
+- Coin-flip groups (5 repeats): usual test 90.7% on average (90.4 to 91.0), strict test 49.7% (48.2 to 51.1).
+- Plain result: on a second dataset the effect is bigger. The usual test gave 91% for groups made with coin flips, and 93% for the real disease. Almost all of that 93% is the AI recognizing people.
+- data/sample-second-dataset.csv is that exact table (4,470 rows); data/sample-second-dataset-reference.json is what the tool must show for it (parity to 4 decimals, like the other two samples).

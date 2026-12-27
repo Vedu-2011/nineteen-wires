@@ -5,10 +5,10 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto("http://127.0.0.1:3017/");
 await page.waitForFunction(() => document.documentElement.dataset.ready === "yes");
 await page.evaluate(() => {
-  for (const s of ["nav", ".first-side > div", "#hero-play"]) document.querySelector(s).style.display = "none";
+  document.querySelector(".first h1 [data-before]").textContent = "A trust test for brain-wave AI";
+  for (const s of ["nav", ".first-side", ".first-link", "#hero-play"]) document.querySelector(s).style.display = "none";
   Object.assign(document.querySelector(".first h1").style, { gridColumn: "1 / -1", fontSize: "88px" });
-  Object.assign(document.querySelector(".first-side").style, { gridColumn: "1 / -1", marginTop: "14px" });
-  Object.assign(document.querySelector(".first-side .quiet").style, { fontSize: "26px" });
+  document.querySelector(".brand").style.fontSize = "44px";
 });
 await page.waitForTimeout(2700);
 await page.locator("#hero-play").evaluate((b) => b.click());
