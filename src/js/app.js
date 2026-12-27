@@ -250,7 +250,8 @@ async function startPeople() {
   // A shared link opens on the person it names. (A reload keeps the visitor's own place.)
   const shared = named() === selected && performance.getEntriesByType("navigation")[0]?.type !== "reload";
   const opening = select(selected, { first: true });
-  if (shared) $("#person").scrollIntoView({ block: "start" }); // before the download, so it never pulls a reader back
+  // Before the download, so it never pulls a reader back. No glide: a busy phone can drop one halfway and stop short.
+  if (shared) $("#person").scrollIntoView({ behavior: "instant", block: "start" });
   // Back and Forward: show the person the address names.
   addEventListener("popstate", () => { if (fromAddress() !== selected) select(fromAddress(), { first: true }); });
   await opening;

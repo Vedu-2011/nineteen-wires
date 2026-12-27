@@ -55,7 +55,6 @@ test("a shared link goes to its person before the download ends, and never pulls
   await expect(page.locator("#person-name")).toBeInViewport();
   await expect(page.locator("#clip-wait")).toBeVisible();
   await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector("#person").getBoundingClientRect().top))).toBeLessThan(14); // it rests 12 px below the top
-  await page.waitForTimeout(400);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   release();
   await ready(page);
