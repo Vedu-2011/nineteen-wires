@@ -12,7 +12,7 @@ const json = (path) => JSON.parse(read(path));
 
 const { people } = json("data/people.json");
 const model = json("data/model.json");
-const later = { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json"), v6: json("open-data/scores-v6.json"), v6counts: json("open-data/scores-v6-counts.json") };
+const later = { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json"), v6: json("open-data/scores-v6.json"), v6counts: json("open-data/scores-v6-counts.json"), v7: json("open-data/scores-v7.json"), v8: json("open-data/scores-v8.json") };
 const n = numbers(json("data/scores.json"), people, later);
 const SAMPLES = ["sample-windows", "sample-second-dataset", "sample-no-leak"];
 const bytes = Object.fromEntries(SAMPLES.map((name) => [name, read(`data/${name}.csv`).length]));
@@ -58,6 +58,6 @@ for (const name of ["people.json", "scores.json", "model.json", "sample-referenc
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const cached = walk(dist)
   .map((f) => `/${relative(dist, f)}`.replace(/index\.html$/, ""))
-  .filter((f) => !["/404.html", "/share.jpg"].includes(f));
+  .filter((f) => !["/404.html", "/share.jpg", "/open-data/plan-history.bundle"].includes(f)); // the bundle is 7 MB: only for people who click it
 write("sw.js", read("src/sw.js").toString().replace("__VERSION__", version).replace("__FILES__", JSON.stringify(cached)));
 console.log(`built dist/ version ${version}, ${walk(dist).length} files`);

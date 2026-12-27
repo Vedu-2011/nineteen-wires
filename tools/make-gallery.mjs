@@ -12,7 +12,7 @@ import { cards, thumbnail, CARD_CSS } from "../src/gallery.mjs";
 const root = join(import.meta.dirname, "..");
 const read = (p) => readFileSync(join(root, p));
 const json = (p) => JSON.parse(read(p));
-const n = numbers(json("data/scores.json"), json("data/people.json").people, { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json"), v6: json("open-data/scores-v6.json"), v6counts: json("open-data/scores-v6-counts.json") });
+const n = numbers(json("data/scores.json"), json("data/people.json").people, { v2: json("open-data/scores-v2.json"), v3: json("open-data/scores-v3.json"), v4: json("open-data/scores-v4.json"), v6: json("open-data/scores-v6.json"), v6counts: json("open-data/scores-v6-counts.json"), v7: json("open-data/scores-v7.json"), v8: json("open-data/scores-v8.json") });
 const clip = read("data/clips/sub-085.bin");
 const him = decodeClip(clip.buffer, clip.byteOffset);
 const url = (bytes, type) => `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;

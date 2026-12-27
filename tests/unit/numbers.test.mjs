@@ -16,6 +16,10 @@ const v3 = JSON.parse(read("open-data/scores-v3.json"));
 const v4 = JSON.parse(read("open-data/scores-v4.json"));
 const v6 = JSON.parse(read("open-data/scores-v6.json"));
 const v6counts = JSON.parse(read("open-data/scores-v6-counts.json"));
+const v7 = JSON.parse(read("open-data/scores-v7.json"));
+const v8 = JSON.parse(read("open-data/scores-v8.json"));
+const cuts = ["1_all", "2_no_gamma_all_wires", "3_no_gamma_beta_all_wires", "4_no_gamma_no_edge", "5_no_gamma_beta_no_edge", "6_no_gamma_beta_no_edge_no_back"].map((k) => [v8.dementia[k], v8.parkinsons[k]].map(([right, total]) => ({ right, total })));
+const drawnBars = (p) => [...read(p).matchAll(/<svg class="name-bar"[^>]*><rect class="(own|second)"[^>]* width="([\d.]+)%"[^>]*>[\s\S]*?<text[^>]*>([\d.]+)%<\/text>/g)].map((m) => [m[1], +m[2], m[3]]);
 const share = ({ right, total }) => (Math.round((right / total) * 1000) / 10).toFixed(1); // raw counts, rounded once
 const one = (x) => (Math.round(x * 1e4) / 100 + 1e-9).toFixed(1); // 0.7415 -> 74.2, halves up
 const count = (test) => people.filter(test).length;
@@ -25,7 +29,7 @@ test("shipped data files are the same as the frozen ones", () => {
   assert.equal(read("dist/data/scores.json"), read("data/scores.json"));
   assert.equal(read("dist/data/people.json"), read("data/people.json"));
   for (const f of ["sample-windows.csv", "sample-no-leak.csv", "sample-second-dataset.csv", "sample-reference.json", "sample-no-leak-reference.json", "sample-second-dataset-reference.json"]) assert.equal(read(`dist/data/${f}`), read(`data/${f}`), f);
-  for (const f of ["scores-v2.json", "scores-v3.json", "scores-v4.json", "scores-v6.json", "scores-v6-counts.json", "score6.py", "tool_ref.py", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "PLAN-5-paper-count.md", "RESULT-5.md", "PLAN-6.md", "PLAN-commit-log.txt"]) assert.equal(read(`dist/open-data/${f}`), read(`open-data/${f}`), f);
+  for (const f of ["scores-v2.json", "scores-v3.json", "scores-v4.json", "scores-v6.json", "scores-v6-counts.json", "score6.py", "scores-v7.json", "score7.py", "PLAN-7.md", "RESULT-7.md", "scores-v8.json", "score8.py", "PLAN-8.md", "plan-history.bundle", "tool_ref.py", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "PLAN-5-paper-count.md", "RESULT-5.md", "PLAN-6.md", "PLAN-commit-log.txt"]) assert.equal(read(`dist/open-data/${f}`), read(`open-data/${f}`), f);
 });
 
 test("first screen: 99.9%, 64-year-old man, and he has frontotemporal dementia", () => {
@@ -86,7 +90,7 @@ test("the leak numbers", () => {
 test("the coin flips on both datasets, side by side, with eyes open or closed said", () => {
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   has(home, `Dementia data, ${v3.people} people, eyes closed Average of ${v3.repeats} rounds of coin flips Usual test (windows shuffled): ${one(near.shuffled_mean)}% Strict test (people kept apart): ${one(near.by_person_mean)}%`);
-  has(home, `The usual test gave ${one(near.shuffled_min)}% to ${one(near.shuffled_max)}%.`);
+  has(home, `${one(near.shuffled_mean)}% is the average of ${v3.repeats} rounds (${one(near.shuffled_min)}% to ${one(near.shuffled_max)}%).`);
   has(home, `Another kind (logistic regression) got ${one(logistic.shuffled_mean)}% and ${one(logistic.by_person_mean)}%.`);
   has(home, `Parkinson’s data, ${v4.people} people, eyes open Average of ${v4.coin_flip.length} rounds of coin flips Usual test (windows shuffled): ${one(v4.coin_flip_mean.shuffled)}% Strict test (people kept apart): ${one(v4.coin_flip_mean.by_person)}%`);
   has(home, "I did the same kind of check on a second dataset from different labs. The effect was bigger.");
@@ -115,18 +119,24 @@ test("the plans were written before their scores, one was stopped, and /how/ giv
   has(how, `4. Second dataset ${at("Fourth run plan")} ${at("Fourth run scores")}`);
   has(how, `5. Count of papers ${at("Plan 5: paper count")} stopped ${at("Plan 5 stopped")}, no scores`);
   has(how, `6. Who is this? ${at("Plan 6: person recognition")} ${at("Run 6 scores")}`);
-  has(how, "I ran five tests, and saved a plan with a time stamp before the scores of each one.");
-  for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /four (test plans|tests|runs)/i);
+  const second = (words) => log.split("\n").find((x) => x.includes(words)).match(/T(\d\d:\d\d:\d\d)/)[1];
+  has(how, `7. Is it just muscle? Dec 27, ${second("Plan 7:")} Dec 27, ${second("Run 7 scores")} ( part withdrawn )`);
+  has(how, `8. Is it just muscle, done right Dec 27, ${second("Plan 8:")} Dec 27, ${second("Run 8 scores")}`);
+  has(read("README.md"), `| Dec 27, ${second("Plan 8:")} | Dec 27, ${second("Run 8 scores")} |`);
+  has(read("README.md"), `| Dec 27, ${second("Plan 7:")} | Dec 27, ${second("Run 7 scores")}, part withdrawn |`);
+  has(how, "I ran seven tests (1, 2, 3, 4, 6, 7 and 8), and saved a plan with a time stamp before the scores of each one.");
+  for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /(four|five|six) (test plans|tests|runs)/i);
+  has(how, "The first test’s scores were only added to that history later, with test 8");
+  for (const page of [how, read("README.md")]) assert.doesNotMatch(page, /not in that history/);
 });
 
-test("who is this: every number is from the counts in scores-v6-counts.json, on the first page, /how/, README and SOURCES", () => {
+test("who is this: every number is from the counts in scores-v6-counts.json, on the home page, /how/, README and SOURCES", () => {
   const { A_dementia: own, A_parkinsons: second } = v6counts;
   const bands = ["delta", "theta", "alpha", "beta", "gamma"];
   assert.deepEqual([own.all, second.all, own.band.gamma, second.band.gamma, own.band.theta, second.band.delta, own.all_by_group.alzheimers].map(share), ["34.7", "64.3", "36.1", "62.0", "7.2", "30.6", "30.5"]);
   has(home, `named the right person ${share(own.all)}% of the time out of ${v6.A_dementia.people} people. Guessing gets ${one(v6.A_dementia.chance)}%. On the second dataset it was ${share(second.all)}% out of ${v6.A_parkinsons.people}.`);
   // The chart: each bar's number, its length (0% to 80%) and its order.
-  const html = read("dist/index.html");
-  const bars = [...html.matchAll(/<svg class="name-bar"[^>]*><rect class="(own|second)"[^>]* width="([\d.]+)%"[^>]*>[\s\S]*?<text[^>]*>([\d.]+)%<\/text>/g)].map((m) => [m[1], +m[2], m[3]]);
+  const bars = drawnBars("dist/how/index.html");
   assert.deepEqual(bars.map((b) => [b[0], b[2]]), bands.flatMap((b) => [["own", share(own.band[b])], ["second", share(second.band[b])]]));
   for (const [, width, value] of bars) assert.ok(Math.abs(width - value / 0.8) < 0.01, `bar for ${value}%`);
   // “It was gamma” and “theta gave away the least on the dementia data” have to be true.
@@ -138,11 +148,90 @@ test("who is this: every number is from the counts in scores-v6-counts.json, on 
   assert.ok(!home.includes(`${share(g.frontotemporal)}%`), "by group is only on /how/");
   for (const page of [read("README.md"), read("SOURCES.md")]) for (const c of [own.all, second.all, own.band.gamma, second.band.gamma, own.band.theta]) has(page, `${share(c)}%`);
   for (const page of [home, how]) {
-    has(page, "so part of this signature may be muscle and not brain. I didn’t test that.");
     has(page, "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.");
     assert.doesNotMatch(page, /fingerprint/i);
   }
-  for (const page of ["dist/index.html", "dist/how/index.html", "SOURCES.md"]) for (const url of ["https://doi.org/10.3389/fnhum.2013.00138", "https://arxiv.org/abs/2001.09424"]) has(read(page), url);
+  for (const page of ["dist/index.html", "dist/how/index.html", "SOURCES.md"]) has(read(page), "https://doi.org/10.3389/fnhum.2013.00138");
+  for (const page of ["dist/how/index.html", "SOURCES.md"]) has(read(page), "https://arxiv.org/abs/2001.09424");
+});
+
+test("is it just muscle: the chart, the table and the words match scores-v8.json", () => {
+  assert.deepEqual(cuts.map((r) => r.map(share)), [["34.7", "64.3"], ["27.6", "49.3"], ["17.0", "32.6"], ["17.6", "44.0"], ["12.1", "26.5"], ["9.7", "20.6"]]);
+  assert.deepEqual(cuts[0].map((c) => [c.right, c.total]), [v6counts.A_dementia.all, v6counts.A_parkinsons.all].map((c) => [c.right, c.total]), "row 1 is run 6 again");
+  const bars = drawnBars("dist/index.html");
+  assert.deepEqual(bars.map((b) => [b[0], b[2]]), cuts.flatMap(([a, b]) => [["own", share(a)], ["second", share(b)]]));
+  for (const [, width, value] of bars) assert.ok(Math.abs(width - value / 0.8) < 0.01, `bar for ${value}%`);
+  const labels = [...read("dist/index.html").matchAll(/<svg class="name-bar"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(labels).size, 12, "each bar has its own name for screen readers");
+  // Each name has to sit beside its own number: on the chart, for screen readers and in the three tables.
+  const names = [["Everything", "all bands, all wires"], ["No gamma", "all wires"], ["No gamma or beta", "all wires"], ["No gamma", "no edge wires"], ["No gamma or beta", "no edge wires"], ["No gamma or beta", "no edge or back wires"]];
+  assert.deepEqual(labels, names.flatMap(([a, b], i) => [`${a}, ${b}, dementia data: ${share(cuts[i][0])}%`, `${a}, ${b}, Parkinson’s data: ${share(cuts[i][1])}%`]));
+  names.forEach(([a, b], i) => has(home, `${a} ${b} ${share(cuts[i][0])}% ${share(cuts[i][1])}%`));
+  const rows = ["Everything (test 6)", "No gamma, all wires", "No gamma or beta, all wires", "No gamma, no edge wires", "No gamma or beta, no edge wires", "No gamma or beta, no edge wires, no back wires"];
+  rows.forEach((name, i) => {
+    has(how, `${name} ${cuts[i].map((c) => `${share(c)}% ${c.right} of ${c.total}`).join(" ")}`);
+    for (const f of ["README.md", "SOURCES.md"]) has(read(f), `| ${name} | ${cuts[i].map((c) => `${share(c)}% (${c.right} of ${c.total})`).join(" | ")} |`);
+  });
+  // The edge wires on the page are the ones score8.py takes out.
+  const edge = new Set(read("open-data/score8.py").match(/EDGE\s*=\s*[{\[(]([^}\])]*)/)[1].match(/\w+/g));
+  const listed = how.match(/Edge wires, taken out: (.*?)\. The second dataset calls the last four (.*?)\./);
+  assert.deepEqual(new Set(`${listed[1]} ${listed[2]}`.match(/\b[A-Z][a-z]?\d\b/g)), edge);
+  const last = cuts.at(-1).map((c) => `${share(c)}%`);
+  const words = `So I took out where muscle is strongest: the two fast bands, and the wires at the forehead, temples, jaw and back of the head. I worked the shares out again from only the slow bands, so no fast power was left in the numbers. What stayed was much weaker but still far above guessing: ${last[0]} of the time out of ${v8.dementia.people} people (guessing 1.1%) and ${last[1]} out of ${v8.parkinsons.people} (guessing 0.7%). That is about 8 and 31 times guessing.`;
+  const times = cuts.at(-1).map((c, i) => (c.right / c.total) * [v8.dementia, v8.parkinsons][i].people);
+  [8, 31].forEach((said, i) => assert.ok(Math.abs(times[i] - said) < 0.6, `about ${said}: ${times[i]}`)); // 8.5 and 30.7
+  for (const page of [home, how, read("README.md").replaceAll("'", "’")]) {
+    has(page, words);
+    has(page, "Slow signals can still carry some muscle and eye movement, so this can’t prove what is brain. It shows the person is still recognizable after the most muscle-prone parts are gone.");
+    has(page, "Both halves come from the same visit. This shows a person can be recognized within one recording, not across days.");
+  }
+  for (const page of [home, how]) for (const x of ["27.6%", "49.3%"]) has(page, x);
+  for (const set of [v8.dementia, v8.parkinsons]) has(how, `(${set.core_wires.length}): ${set.core_wires.join(", ")}.`);
+  const html = read("dist/index.html");
+  for (const [id, words] of [["bands", "All five rhythm bands"], ["models", "Three kinds of model, same result"]]) {
+    has(html, `<a href="/how/#${id}">${words}</a>`);
+    has(read("dist/how/index.html"), `<h3 id="${id}">${words}</h3>`);
+  }
+  has(html, '<a href="/how/#muscle">The muscle test, with every count</a>');
+  has(read("dist/how/index.html"), '<h3 id="muscle">Is it just muscle?</h3>');
+});
+
+test("run 7: the withdrawn rows and their words are nowhere, the row that stands is, and nothing is hidden", () => {
+  const pages = [...["index.html", "check/index.html", "how/index.html", "privacy/index.html", "404.html"].map((f) => text(`dist/${f}`)), read("README.md"), read("SOURCES.md"), read("docs/gallery/CAPTIONS.md"), ...["pages", "gallery", "numbers"].map((f) => read(`src/${f}.mjs`))];
+  const gone = ["2_no_gamma", "4a_no_gamma_no_edge", "4b_no_gamma_no_beta_no_edge"].flatMap((k) => [v7.dementia[k], v7.parkinsons[k]]);
+  const numbers = gone.map(([right, total]) => share({ right, total }));
+  assert.deepEqual(numbers, ["28.8", "54.1", "18.2", "47.1", "15.8", "43.7"]);
+  for (const page of pages) {
+    for (const x of numbers) assert.doesNotMatch(page, new RegExp(`(?<![\\d.])${x.replace(".", "\\.")}%`));
+    for (const [right, total] of gone) assert.ok(!page.includes(`${right} of ${total}`), `${right} of ${total}`);
+    assert.doesNotMatch(page, /not[ -]only[ -]muscle|I didn[’']t test that|14 and 65/i);
+  }
+  const stands = [v7.dementia, v7.parkinsons].map((s) => s["3_no_edge_wires"]).map(([right, total]) => `${share({ right, total })}% (${right} of ${total})`);
+  assert.deepEqual(stands, ["23.9% (1663 of 6970)", "58.4% (1044 of 1788)"]);
+  for (const page of [how, read("README.md"), read("SOURCES.md")]) has(page, stands.join(" and "));
+  has(how, "Test 7 tried this first but left fast power inside the slow numbers. A review before release caught it. Its band rows are withdrawn ; test 8 replaces them.");
+  for (const f of ["PLAN-7.md", "score7.py", "scores-v7.json", "RESULT-7.md"]) has(read("dist/how/index.html"), `href="/open-data/${f}"`);
+});
+
+test("the big history file is there to download but not saved on every visitor’s device", () => {
+  has(read("dist/how/index.html"), 'href="/open-data/plan-history.bundle" download');
+  assert.doesNotMatch(read("dist/sw.js"), /plan-history\.bundle/);
+  has(read("dist/sw.js"), "/open-data/scores-v8.json");
+});
+
+test("the spread of the coin-flip rounds is beside the first 73.3% and 90.7%", () => {
+  const near = v3.coin_flip.nearest_neighbor;
+  const each = v4.coin_flip.map((c) => c.shuffled);
+  has(home, `${one(near.shuffled_mean)}% is the average of ${v3.repeats} rounds (72.1% to 74.6%).`);
+  has(home, `${one(v4.coin_flip_mean.shuffled)}% is the average of ${each.length} rounds (${one(Math.min(...each))}% to ${one(Math.max(...each))}%).`);
+  has(home, "(90.4% to 91.0%)");
+});
+
+test("the verdict rule in words has the same limits as the code", () => {
+  const engine = read("src/js/engine.js");
+  has(engine, "fits: mixed / n >= 0.5 && !inBoth");
+  has(engine, "leak: mean.shuffled >= 0.6");
+  has(check, "My rule: it says “I can’t tell” if anyone has rows in both groups, or if fewer than half of the rows it used come from people the usual test had in both training and test. If not, 60% or more in the usual test on coin-flip groups means these numbers can recognize people, and under 60% means I found no strong sign.");
 });
 
 test("the counts file agrees with scores-v6.json, and the old double-rounded numbers are gone", () => {
@@ -167,20 +256,19 @@ test("three kinds of AI on coin flips: the table matches the three score files",
   const { nearest_neighbor: near, logistic } = v3.coin_flip;
   const cell = (usual, strict, rounds) => `Usual ${one(usual)}% Strict ${one(strict)}% ${rounds} rounds`;
   const mean = (m) => cell(m.shuffled_mean, m.by_person_mean, m.repeats);
-  has(home, `Nearest neighbor (the one in the check) ${cell(near.shuffled_mean, near.by_person_mean, v3.repeats)} ${cell(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person, v4.coin_flip.length)}`);
-  has(home, `Logistic regression ${cell(logistic.shuffled_mean, logistic.by_person_mean, v3.repeats)} ${mean(v6.B_parkinsons_logistic)}`);
-  has(home, `Random forest ${mean(v6.B_dementia_random_forest)} ${mean(v6.B_parkinsons_random_forest)}`);
+  has(how, `Nearest neighbor (the one in the check) ${cell(near.shuffled_mean, near.by_person_mean, v3.repeats)} ${cell(v4.coin_flip_mean.shuffled, v4.coin_flip_mean.by_person, v4.coin_flip.length)}`);
+  has(how, `Logistic regression ${cell(logistic.shuffled_mean, logistic.by_person_mean, v3.repeats)} ${mean(v6.B_parkinsons_logistic)}`);
+  has(how, `Random forest ${mean(v6.B_dementia_random_forest)} ${mean(v6.B_parkinsons_random_forest)}`);
   assert.deepEqual([one(v6.B_dementia_random_forest.shuffled_mean), one(v6.B_parkinsons_random_forest.shuffled_mean)], ["81.4", "89.2"]);
   const readme = read("README.md");
   for (const [name, a, b] of [["Logistic regression", logistic, v6.B_parkinsons_logistic], ["Random forest", v6.B_dementia_random_forest, v6.B_parkinsons_random_forest]])
     has(readme, `| ${name} | ${one(a.shuffled_mean)}% / ${one(a.by_person_mean)}% (${a.repeats ?? v3.repeats} rounds) | ${one(b.shuffled_mean)}% / ${one(b.by_person_mean)}% (${b.repeats} rounds) |`);
-  has(how, `Random forest got ${one(v6.B_dementia_random_forest.shuffled_mean)}% and ${one(v6.B_dementia_random_forest.by_person_mean)}%`);
 });
 
-test("no run 6 number is typed into the page code: all are read from the two score files", () => {
+test("no run 6, 7 or 8 number is typed into the page code: all are read from the score files", () => {
   const code = ["src/pages.mjs", "src/numbers.mjs", "src/gallery.mjs", "src/js/tool.js"].map(read).join("\n");
   const all = [v6counts.A_dementia, v6counts.A_parkinsons].flatMap((m) => [m.all, ...Object.values(m.band)]).map(share);
-  for (const x of [...all, ...["B_parkinsons_logistic", "B_dementia_random_forest", "B_parkinsons_random_forest"].flatMap((k) => [v6[k].shuffled_mean, v6[k].by_person_mean].map(one))])
+  for (const x of [...all, ...cuts.flat().map(share), ...["B_parkinsons_logistic", "B_dementia_random_forest", "B_parkinsons_random_forest"].flatMap((k) => [v6[k].shuffled_mean, v6[k].by_person_mean].map(one))])
     assert.ok(!new RegExp(`(?<![\\d.])${x.replace(".", "\\.")}(?!\\d)`).test(code), `${x} is typed in the code`);
 });
 

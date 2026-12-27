@@ -1,3 +1,7 @@
+ac56504 2026-12-27T14:35:36+00:00 Run 8 scores
+c6b8b1a 2026-12-27T14:35:32+00:00 Plan 8: run 7 redone with shares worked out again (before scores)
+425da3f 2026-12-27T13:41:52+00:00 Run 7 scores
+a4ff364 2026-12-27T13:41:49+00:00 Plan 7: person naming without gamma / edge wires (before scores)
 24b7526 2026-12-27T07:33:25+00:00 Run 6 scores: person recognition by band/region; random forest and logistic regression on coin flips
 302571a 2026-12-27T07:17:55+00:00 Plan 6: person recognition by band and region; more models on coin flips (before scores)
 c3148d7 2026-12-27T07:09:07+00:00 Plan 5 stopped: the dataset's authors already published the count; quotes saved

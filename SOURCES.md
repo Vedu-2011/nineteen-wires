@@ -86,7 +86,33 @@ Coin-flip groups, usual test / strict test:
 | Logistic regression | 68.3% / 50.9% (20 rounds) | 65.9% / 46.8% (5 rounds) |
 | Random forest | 81.4% / 50.2% (5 rounds) | 89.2% / 48.3% (5 rounds) |
 
-10. Fast activity on the scalp also picks up muscle tension in the head and jaw: Muthukumaraswamy, "High-frequency brain activity and muscle artifacts in MEG/EEG: a review and recommendations", Frontiers in Human Neuroscience, 2013. https://doi.org/10.3389/fnhum.2013.00138. So part of the signature may be muscle and not brain. I didn't test that.
+10. Fast activity on the scalp also picks up muscle tension in the head and jaw: Muthukumaraswamy, "High-frequency brain activity and muscle artifacts in MEG/EEG: a review and recommendations", Frontiers in Human Neuroscience, 2013. https://doi.org/10.3389/fnhum.2013.00138. Run 8 below takes out the parts where muscle is strongest.
 11. An earlier study of 109 people also found the fast bands identified people better than the slow ones: Demuru and Fraschini, 2020. https://arxiv.org/abs/2001.09424
+
+# Run 7: is it just muscle? Partly withdrawn (plan committed before its scores: open-data/PLAN-7.md commit a4ff364, scores commit 425da3f, score7.py, scores-v7.json)
+
+- Withdrawn: its three rows with a fast band taken out. Every band is a share of that wire's 0.5 to 45 Hz total, and run 7 kept the old shares, so the slow numbers still carried the fast power. A review before release caught it. See open-data/RESULT-7.md. Run 8 replaces them.
+- Still stands, because it keeps all five bands: edge wires removed, 23.9% (1663 of 6970) and 58.4% (1044 of 1788).
+- Plan saved 13:41:49, scores 13:41:52 UTC, December 27, 2026. It was planned after run 6 was known.
+
+# Run 8: run 7 done right (plan committed before its scores: open-data/PLAN-8.md commit c6b8b1a, scores commit ac56504, score8.py, scores-v8.json)
+
+The same task, pieces, split and model as run 6. Only the numbers it may use change, and the shares are worked out again from only the bands that are kept. Plan saved 14:35:32, scores 14:35:36 UTC, December 27, 2026: the script takes about a second.
+
+| Numbers used | Dementia data, 88 people (guessing 1.1%) | Parkinson's data, 149 people (guessing 0.7%) |
+|---|---|---|
+| Everything (test 6) | 34.7% (2418 of 6970) | 64.3% (1149 of 1788) |
+| No gamma, all wires | 27.6% (1924 of 6970) | 49.3% (881 of 1788) |
+| No gamma or beta, all wires | 17.0% (1184 of 6970) | 32.6% (582 of 1788) |
+| No gamma, no edge wires | 17.6% (1227 of 6970) | 44.0% (787 of 1788) |
+| No gamma or beta, no edge wires | 12.1% (841 of 6970) | 26.5% (474 of 1788) |
+| No gamma or beta, no edge wires, no back wires | 9.7% (674 of 6970) | 20.6% (368 of 1788) |
+
+- Edge wires: Fp1 Fp2 F7 F8 T3 T4 T5 T6 (the second dataset calls the last four T7 T8 P7 P8). Back wires: O1 O2.
+- Wires left in the last row, dementia (9): F3 F4 C3 C4 P3 P4 Fz Cz Pz. Parkinson's (8): F3 F4 C3 C4 P3 P4 Fz Cz.
+- Last row against guessing: about 8 times (9.7 / 1.14) and about 31 times (20.6 / 0.67).
+- Not blind: three of the Parkinson's numbers and a smaller version of the dementia test were seen while checking run 7, before plan 8.
+- Limit: slow signals can still carry some muscle and eye movement, so this can't prove what is brain. Fewer numbers can also make it harder to name anyone, so the drop is not a measure of how much was muscle. Same visit only.
+- Re-run on a second computer from the files in plan-history.bundle: all 12 counts the same.
 
 Plan 5 (my own count of how papers on these recordings tested) was stopped before any paper was labeled, because the dataset's authors had already published that count (item 9). See open-data/PLAN-5-paper-count.md and RESULT-5.md.

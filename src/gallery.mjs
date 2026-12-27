@@ -135,6 +135,16 @@ ${svg(1350, 440, Array.from({ length: n.sure.n + n.sure.silent }, (_, i) => {
 <tbody>${n.models.map(([name, , ...sets]) => `<tr><th>${name}</th>${sets.map((s) => `<td><b>${s.usual}%</b><span>Kept apart: ${s.strict}%</span></td>`).join("")}</tr>`).join("")}</tbody></table>
 <p class="note">Big number: the usual test. Small: people kept apart. Guessing gets about 50%. Averages of 5 or 20 rounds.</p></div>`,
     },
+    {
+      file: "15-muscle-test", bg: C.paper, ink: C.ink, screen: false,
+      caption: `With the fast bands, edge wires and back wires removed, it named the right person ${n.muscle.own.last.share}% and ${n.muscle.second.last.share}% of the time. Guessing: ${own.guess}% and ${second.guess}%.`,
+      html: `<div class="safe middle"><h1 class="h2">Is it just muscle? I took out where muscle is strongest. It still beat guessing.</h1>
+<p class="body cut-label">Fast bands, edge wires and back wires removed:</p>
+<div class="two named">${[[own, n.muscle.own, C.own, "Dementia data"], [second, n.muscle.second, C.second, "Parkinson’s data"]].map(([set, cut, color, words]) => `<div><p class="big">${cut.last.share}%</p><p class="body"><i style="background:${color}"></i>${words}, ${set.people} people. Guessing gets ${set.guess}%.</p></div>`).join("")}</div>
+<p class="number">How often it named the right person</p>
+<div class="bands cuts">${[[0, "Nothing removed"], [2, "Fast bands removed"], [5, "Edge and back wires too"]].map(([i, name]) => `<p>${name}</p><div>${[[n.muscle.own, C.own], [n.muscle.second, C.second]].map(([cut, color]) => svg(800, 38, `<rect width="${cut.rows[i].share * 10}" height="34" rx="4" fill="${color}"/><text x="${cut.rows[i].share * 10 + 14}" y="30" fill="${C.ink}" font-size="36" font-weight="700">${cut.rows[i].share}%</text>`, "display:block")).join("")}</div>`).join("")}</div>
+<p class="note">Same visit. Slow signals can still carry some muscle, so this can’t prove what is brain.</p></div>`,
+    },
   ];
 }
 
@@ -163,7 +173,7 @@ h1, .h0, .h1, .h2, .huge, .big, .number, .thumb-number, .thumb-line { font-famil
 .bar { margin-top: 44px; } .bar .number { font-size: 120px; line-height: 1; margin-bottom: 14px; } .bar .body { margin-top: 14px; }
 .flow { display: grid; grid-template-columns: repeat(3, 400px); justify-content: space-between; margin: 60px 0 56px; } .flow .number { margin-top: 24px; }
 .named { margin: 18px 0 22px; } .named .big { font-size: 180px; } .named .body { font-size: 42px; margin-top: 14px; } .named i { display: inline-block; width: 34px; height: 34px; border-radius: 6px; margin-right: 16px; vertical-align: -4px; }
-.named + .number { font-size: 52px; margin-bottom: 18px; } .bands { display: grid; grid-template-columns: 190px 1fr; row-gap: 8px; align-items: center; font-weight: 700; font-size: 44px; } .bands ~ .note { margin-top: 26px; }
+.named + .number { font-size: 52px; margin-bottom: 18px; } .bands { display: grid; grid-template-columns: 190px 1fr; row-gap: 8px; align-items: center; font-weight: 700; font-size: 44px; } .bands ~ .note { margin-top: 26px; } .cut-label { margin-top: 26px; font-weight: 700; } .cuts { row-gap: 14px; grid-template-columns: 530px 1fr; font-size: 38px; line-height: 1.1; }
 .kinds { border-collapse: collapse; margin-top: 24px; width: 100%; text-align: left; } .kinds th { font: 700 50px/1.15 "Display"; letter-spacing: -0.02em; padding: 18px 30px 18px 0; vertical-align: middle; } .kinds thead th { font-size: 42px; color: ${C.soft}; }
 .kinds td { padding: 12px 24px 14px 0; } .kinds b { display: block; font: 700 104px/1 "Display"; letter-spacing: -0.04em; color: ${C.ftd}; } .kinds span { font-size: 38px; line-height: 1.3; display: block; margin-top: 8px; }
 .limits { list-style: none; padding: 0; margin-top: 44px; font-size: 68px; line-height: 1.4; font-weight: 700; letter-spacing: -0.015em; }
