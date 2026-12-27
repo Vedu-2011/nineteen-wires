@@ -18,6 +18,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     request.mode === "navigate"
       ? fetch(request).catch(async () => (await saved()) || (await caches.match("/")) || Response.error())
+      : request.cache === "reload" ? fetch(request) // a second try after a bad copy
       : saved().then((hit) => hit || fetch(request)),
   );
 });

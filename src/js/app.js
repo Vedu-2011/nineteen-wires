@@ -17,12 +17,19 @@ const GROUPS = {
 const base = document.documentElement.dataset.base;
 let pack;
 let people = [];
-const get = async (path) => {
-  const response = await fetch(base + path);
+const get = async (path, options) => {
+  const response = await fetch(base + path, options);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response;
 };
-const loadPack = () => (pack ??= get("clips.bin").then((r) => r.arrayBuffer()).catch((e) => { pack = undefined; throw e; }));
+// A cut-off or wrong file counts as a failed download, so it is never drawn or kept.
+async function recordings(path, count, options) {
+  const bytes = await (await get(path, options)).arrayBuffer();
+  if (bytes.byteLength !== count * CLIP_BYTES) throw new Error(`${path}: ${bytes.byteLength} bytes`);
+  return bytes;
+}
+let packOptions; // after a failure, the next try skips every saved copy
+const loadPack = () => (pack ??= recordings("clips.bin", people.length, packOptions).catch((e) => { pack = undefined; packOptions = { cache: "reload" }; throw e; }));
 async function clipOf(id) {
   if (id === HIM) {
     const own = await him.catch(() => null); // his small file failed: use the big one
@@ -30,7 +37,7 @@ async function clipOf(id) {
   }
   return decodeClip(await loadPack(), people.findIndex((p) => p.id === id) * CLIP_BYTES);
 }
-const him = get("him.bin").then((r) => r.arrayBuffer());
+const him = recordings("him.bin", 1);
 him.catch(() => {});
 
 function playButton(button, trace) {
@@ -48,23 +55,30 @@ const hero = $("#first");
 if (hero) {
   const trace = new Trace($("#hero-trace"), { head: true, color: token("--bone"), wire: token("--wire") });
   playButton($("#hero-play"), trace);
-  him.then((b) => trace.show(decodeClip(b))).catch(() => { $("#hero-error").hidden = false; });
+  him.then((b) => trace.show(decodeClip(b))).catch(() => { $("#hero-error").hidden = false; }).finally(() => { $("#hero-wait").hidden = true; });
   $("#reveal").addEventListener("click", () => {
     $$("[data-before]", hero).forEach((el) => { el.hidden = true; });
     $$("[data-after]", hero).forEach((el) => { el.hidden = false; });
     $("#answer").focus({ preventScroll: true });
     trace.recolor(token("--ftd-lit"));
   });
-  startPeople().catch(() => { $("#people-error").hidden = false; });
+  startPeople().catch(() => {
+    $("#people-wait").hidden = true;
+    $("#people-error").hidden = false;
+    $(".filters").hidden = true;
+  });
   countUp();
 }
 
 // ---------- all 88 people ----------
 async function startPeople() {
   people = (await (await get("people.json")).json()).people;
+  $("#people-wait").hidden = true;
+  $("#person").hidden = false;
   const dots = new Map();
-  const params = new URLSearchParams(location.search);
-  let selected = people.some((p) => p.id === params.get("person")) ? params.get("person") : HIM;
+  const named = () => new URLSearchParams(location.search).get("person");
+  const fromAddress = () => (people.some((p) => p.id === named()) ? named() : HIM);
+  let selected = fromAddress();
   let filter = "all";
   let token_ = 0;
 
@@ -233,9 +247,12 @@ async function startPeople() {
   }
   $("#filter-note").textContent = filters.all.note();
   // A shared link opens on the person it names. (A reload keeps the visitor's own place.)
-  const shared = params.get("person") === selected && performance.getEntriesByType("navigation")[0]?.type !== "reload";
-  await select(selected, { first: true });
-  if (shared) $("#person").scrollIntoView({ block: "start" });
+  const shared = named() === selected && performance.getEntriesByType("navigation")[0]?.type !== "reload";
+  const opening = select(selected, { first: true });
+  if (shared) $("#person").scrollIntoView({ block: "start" }); // before the download, so it never pulls a reader back
+  // Back and Forward: show the person the address names.
+  addEventListener("popstate", () => { if (fromAddress() !== selected) select(fromAddress(), { first: true }); });
+  await opening;
   document.documentElement.dataset.ready = "yes";
   loadPack().then(() => { document.documentElement.dataset.pack = "yes"; }).catch(() => {});
 }

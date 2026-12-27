@@ -28,3 +28,11 @@ test("no page has inline script or style, and no page code writes HTML from text
   }
   for (const file of ["app.js", "trace.js", "eeg.js"]) assert.doesNotMatch(read(`src/js/${file}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|createContextualFragment/, file);
 });
+
+test("no browser may keep a file without asking again, so a short outage never sticks", () => {
+  // These rules also land on "not found" answers. The offline helper keeps its own copies.
+  const rule = JSON.parse(read("vercel.json")).headers.find((r) => r.source === "/a/(.*)").headers[0].value;
+  assert.equal(rule, "public, max-age=0, must-revalidate");
+  assert.ok(read("netlify.toml").includes(`Cache-Control = "${rule}"`));
+  assert.doesNotMatch(read("vercel.json") + read("netlify.toml"), /immutable/);
+});

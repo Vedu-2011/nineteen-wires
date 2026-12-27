@@ -91,6 +91,7 @@ export function home(n, assets) {
 <div class="first-side" aria-live="polite">
 <div data-before>
 <p>He is a real ${him}. Below are 10 seconds of his brain waves, from a routine brain-wave test (EEG) with 19 wires on his scalp.</p>
+<noscript><p>His real diagnosis is frontotemporal dementia, a different disease. My AI was wrong. This page needs JavaScript turned on to draw his brain waves.</p></noscript>
 <button class="main-button" id="reveal" type="button">See his real diagnosis</button>
 </div>
 <div data-after hidden>
@@ -103,10 +104,10 @@ export function home(n, assets) {
 </div>
 <div class="trace-field">
 <canvas id="hero-trace" role="img" aria-label="Ten seconds of this man’s brain waves: 19 wavy lines, one for each wire on his scalp."></canvas>
+<p class="trace-error late" id="hero-wait">Loading his brain waves. If nothing shows up, reload the page.</p>
 <p class="trace-error" id="hero-error" hidden>His recording did not load. Check your connection and reload the page.</p>
 <button class="small-button" id="hero-play" type="button">Pause</button>
 </div>
-<noscript><p class="wrap">This page draws real recordings in your browser, so it needs JavaScript turned on.</p></noscript>
 </section>
 
 <section class="people" id="people" aria-labelledby="people-title">
@@ -125,6 +126,7 @@ export function home(n, assets) {
 </div>
 <p class="filter-note" id="filter-note" aria-live="polite"></p>
 <p class="quiet chart-note">${NOT}</p>
+<p class="trace-error late" id="people-wait">Loading the ${n.people} people. If nothing shows up, reload the page.</p>
 <p class="trace-error" id="people-error" hidden>The list of people did not load. Check your connection and reload the page.</p>
 <div class="grid explore">
 <div class="chart" id="chart">
@@ -133,11 +135,11 @@ ${lane("ftd", "Frontotemporal dementia", n.groups.ftd, `${n.calls.ftd.alzheimers
 ${lane("alzheimers", "Alzheimer’s", n.groups.alzheimers, `${n.calls.alzheimers.alzheimers} flagged, ${n.calls.alzheimers.cant_tell} can’t tell, ${n.calls.alzheimers.healthy} called healthy`)}
 ${lane("healthy", "Healthy", n.groups.healthy, `${n.calls.healthy.healthy} called healthy, ${n.calls.healthy.cant_tell} can’t tell, ${n.calls.healthy.alzheimers} flagged as Alzheimer’s`)}
 </div>
-<article class="person" id="person" aria-labelledby="person-name">
+<article class="person" id="person" hidden aria-labelledby="person-name">
 <header><h3 id="person-name" aria-live="polite">A ${him}</h3><p id="person-him">The man from the top of the page</p>
 <div class="steps"><button class="small-button" id="previous" type="button" aria-label="Back to the previous person">Back</button><button class="small-button" id="next" type="button" aria-label="Next person">Next</button></div></header>
 <div class="person-trace"><p class="trace-wait" id="clip-wait" hidden>Loading this recording…</p><canvas id="person-trace" role="img" aria-label="Ten seconds of this person’s brain waves, 19 lines."></canvas><button class="small-button" id="person-play" type="button">Pause</button></div>
-<p class="trace-error" id="clip-error" hidden>This recording did not load. Check your connection and tap the person again.</p>
+<p class="trace-error" id="clip-error" hidden>This recording did not load. Check your connection and tap the person again. If that does not work, reload the page.</p>
 <dl class="answers">
 <div><dt>My AI’s answer</dt><dd id="person-ai"></dd><dd class="detail" id="person-chance"></dd></div>
 <div><dt>Real diagnosis</dt><dd><span id="person-glyph"></span><span id="person-truth"></span></dd><dd class="detail" id="person-result"></dd></div>
@@ -284,7 +286,7 @@ export function privacy(n, assets) {
 <li>There are no accounts, no cookies, no ads and no visitor tracking.</li>
 <li>There is nothing to type in. The person you tap is worked out on your device and is not sent to me.</li>
 <li>Your browser keeps a copy of this site so it works with the network off. You can remove it by clearing this site’s data in your browser settings.</li>
-<li>The person you are looking at appears in the page address, so you can share it. If you reload or share that address, the company that hosts this site can see it, the way any website host can see which page was asked for and from what internet address.</li>
+<li>The person you are looking at appears in the page address, so you can share it. If you reload, come back to, or share that address, the company that hosts this site can see it, the way any website host can see which page was asked for and from what internet address.</li>
 </ul>
 <h2>The ${n.people} people in the recordings</h2>
 <p>Their recordings are public research data. The hospital team removed names and released the files under CC0, which means anyone may use them. I show only what the team published (age, sex, diagnosis and brain waves) plus my AI’s answer.</p>

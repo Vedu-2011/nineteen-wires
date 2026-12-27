@@ -61,6 +61,10 @@ nav a { white-space: nowrap; text-decoration: none; padding: 10px 0; }
 .trace-field .small-button { position: absolute; right: 48px; bottom: 20px; }
 .trace-error { color: inherit; font-weight: 600; padding: 16px 0; }
 .trace-wait { position: absolute; inset: 42% 0 auto; text-align: center; color: var(--bone); }
+/* Loading words wait two seconds, so a quick visit never sees them. */
+.late { animation: late 1ms 2s backwards; }
+@keyframes late { from { opacity: 0; } }
+@media (scripting: none) { .late, .filters, #reveal, .trace-field { display: none !important; } }
 .chart-note { font-weight: 600; padding-bottom: 14px; }
 .trace-field .trace-error { position: absolute; inset: 40% 24px auto; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
@@ -238,6 +242,9 @@ th { background: var(--paper-down); }
   .meter-top p { font-size: 14px; }
   .score { padding: 24px 20px; }
   .page { padding: 44px 0 72px; }
+}
+@media (max-width: 359px) {
+  .bar .wrap { flex-wrap: wrap; gap: 0 12px; padding-block: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
