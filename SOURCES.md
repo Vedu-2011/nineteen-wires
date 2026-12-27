@@ -29,7 +29,7 @@ From data/scores.json. This was the first and only scoring. The plan was committ
    - "Forty-six studies were reviewed" (46 papers), in three groups: "12 studies were categorized as validity 1, 12 studies as validity 2, and 22 studies categorized as validity 3".
    - A paper is in the top group "only if all of the criteria are satisfied". The first one is that "no data from the same participant appears in both sets" (training and testing).
    - The weakest group "often exhibited methodological issues such as data leakage".
-   - Alzheimer's vs healthy: "mean accuracy decreased from 90.81% overall to 82.11% in Validity-1 studies" (shown on the site as 90.8% and 82.1%). The averages cover the papers that reported this score: the review's Table 3 lists 40.
+   - Alzheimer's vs healthy: "mean accuracy decreased from 90.81% overall to 82.11% in Validity-1 studies" (shown on the site as 90.8% and 82.1%). The averages cover the papers that reported this score: the review's Table 3 lists 40. For the 82.11% its text says n = 13, although it puts 12 papers in the top group.
    - I do not say how many of the 46 mixed pieces of the same person, or that any paper is wrong.
 
 # More of my numbers (second and third runs, each with its plan committed before its scores; open-data/PLAN-2.md, PLAN-3.md, scores-v2.json, scores-v3.json)

@@ -27,7 +27,7 @@ Research demo, not a diagnosis.
 | Same person in training and test (the wrong way) | 82.3% instead of 72.8% (single 4-second pieces, simpler model) |
 | Front against back (a second look, after the first results) | 33 of 59. It caught 0 of the 23 people with frontotemporal dementia. It did not help. |
 
-It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. The average reported Alzheimer's score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got 73.8%.
+Putting the same person in training and test is a known mistake. It is still happening on these exact recordings. In 2026 the people who published them [reviewed 46 papers](https://doi.org/10.1007/s11571-026-10464-w) built on them. Only 12 passed all of their checks. The average reported Alzheimer's score was 90.8% across all the papers, and 82.1% in those 12. My own AI, with people kept apart, got 73.8%.
 
 I ran four tests and wrote each plan before I saw its scores. The times below are from `git log` in `open-data/plan-history.bundle` (UTC, December 26 and 27, 2026). To check, run `git clone open-data/plan-history.bundle`.
 
